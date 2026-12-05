@@ -309,8 +309,11 @@ export const productsIn = (line: ProductLine): Product[] => products.filter((p) 
 /** Studio work outside the AI-infrastructure family. */
 export const alsoFromStudio: Product[] = products.filter((p) => !p.line);
 
+export type OssLanguage = 'Go' | 'TypeScript' | 'Rust';
+
 export interface OssLibrary {
   name: string;
+  language: OssLanguage;
   description: string;
   repoHref: string;
   docsHref?: string;
@@ -337,29 +340,30 @@ export const ossGroups: OssGroup[] = [
   {
     title: 'Agent infrastructure',
     libraries: [
-      { name: 'agent-go', description: 'State-driven AI agent runtime for Go.', repoHref: gh('agent-go'), docsHref: vdoc('agent'), docsLabel: 'pkg.go.dev' },
-      { name: 'axi-go', description: 'Safe, auditable execution kernel for AI agent tools.', repoHref: gh('axi-go'), docsHref: vdoc('axi'), docsLabel: 'pkg.go.dev' },
-      { name: 'mnemos', description: 'Self-hosted memory brain for AI agents: evidence-backed claims, contradiction detection, and a cognitive layer that consolidates, forgets, predicts, and learns from its own errors — gets better with use, no vendor cloud, no LLM required.', repoHref: gh('mnemos'), docsHref: vdoc('mnemos'), docsLabel: 'pkg.go.dev' },
-      { name: 'chronos', description: 'Time-series pattern detection for AI agents — trends, spikes, drops, anomalies as structured signals.', repoHref: 'https://github.com/felixgeelhaar/chronos', docsHref: 'https://pkg.go.dev/github.com/felixgeelhaar/chronos', docsLabel: 'pkg.go.dev' },
-      { name: 'mcp-go', description: 'Go framework for building MCP servers.', repoHref: gh('mcp-go'), docsHref: vdoc('mcp'), docsLabel: 'pkg.go.dev' },
-      { name: 'scout', description: 'Browser automation. One binary, no Node, no Python.', repoHref: gh('scout'), docsHref: vdoc('scout'), docsLabel: 'pkg.go.dev' },
-      { name: 'briefkasten', description: 'Any mailbox as an MCP server — list, fetch, send, search.', repoHref: gh('briefkasten'), docsHref: vdoc('briefkasten'), docsLabel: 'pkg.go.dev' },
+      { name: 'agent-go', language: 'Go', description: 'State-driven AI agent runtime for Go.', repoHref: gh('agent-go'), docsHref: vdoc('agent'), docsLabel: 'pkg.go.dev' },
+      { name: 'axi-go', language: 'Go', description: 'Safe, auditable execution kernel for AI agent tools.', repoHref: gh('axi-go'), docsHref: vdoc('axi'), docsLabel: 'pkg.go.dev' },
+      { name: 'mnemos', language: 'Go', description: 'Self-hosted memory brain for AI agents: evidence-backed claims, contradiction detection, and a cognitive layer that consolidates, forgets, predicts, and learns from its own errors — gets better with use, no vendor cloud, no LLM required.', repoHref: gh('mnemos'), docsHref: vdoc('mnemos'), docsLabel: 'pkg.go.dev' },
+      { name: 'chronos', language: 'Go', description: 'Time-series pattern detection for AI agents — trends, spikes, drops, anomalies as structured signals.', repoHref: 'https://github.com/felixgeelhaar/chronos', docsHref: 'https://pkg.go.dev/github.com/felixgeelhaar/chronos', docsLabel: 'pkg.go.dev' },
+      { name: 'mcp-rs', language: 'Rust', description: 'Rust port of mcp-go with a typed server API — a tested core, not yet full mcp-go parity.', repoHref: gh('mcp-rs'), docsHref: 'https://klarlabs-studio.github.io/mcp-rs/', docsLabel: 'API docs' },
+      { name: 'mcp-go', language: 'Go', description: 'Go framework for building MCP servers.', repoHref: gh('mcp-go'), docsHref: vdoc('mcp'), docsLabel: 'pkg.go.dev' },
+      { name: 'scout', language: 'Go', description: 'Browser automation. One binary, no Node, no Python.', repoHref: gh('scout'), docsHref: vdoc('scout'), docsLabel: 'pkg.go.dev' },
+      { name: 'briefkasten', language: 'Go', description: 'Any mailbox as an MCP server — list, fetch, send, search.', repoHref: gh('briefkasten'), docsHref: vdoc('briefkasten'), docsLabel: 'pkg.go.dev' },
     ],
   },
   {
     title: 'Resilience & observability',
     libraries: [
-      { name: 'fortify', description: 'Composable resilience for Go: circuit breaker, retry, rate limit, timeout — one API.', repoHref: gh('fortify'), docsHref: vdoc('fortify'), docsLabel: 'pkg.go.dev' },
-      { name: 'fortify-ts', description: 'Composable resilience for TypeScript: circuit breaker, retry, rate limit, bulkhead, fallback.', repoHref: gh('fortify-ts') },
-      { name: 'bolt', description: 'Zero-allocation slog handler for Go, with first-class OpenTelemetry.', repoHref: gh('bolt'), docsHref: vdoc('bolt'), docsLabel: 'pkg.go.dev' },
-      { name: 'auth-go', description: 'Auth for Go — magic link, password, TOTP, passkeys, sessions.', repoHref: gh('auth-go'), docsHref: godoc('auth-go'), docsLabel: 'pkg.go.dev' },
+      { name: 'fortify', language: 'Go', description: 'Composable resilience for Go: circuit breaker, retry, rate limit, timeout — one API.', repoHref: gh('fortify'), docsHref: vdoc('fortify'), docsLabel: 'pkg.go.dev' },
+      { name: 'fortify-ts', language: 'TypeScript', description: 'Composable resilience for TypeScript: circuit breaker, retry, rate limit, bulkhead, fallback.', repoHref: gh('fortify-ts') },
+      { name: 'bolt', language: 'Go', description: 'Zero-allocation slog handler for Go, with first-class OpenTelemetry.', repoHref: gh('bolt'), docsHref: vdoc('bolt'), docsLabel: 'pkg.go.dev' },
+      { name: 'auth-go', language: 'Go', description: 'Auth for Go — magic link, password, TOTP, passkeys, sessions.', repoHref: gh('auth-go'), docsHref: godoc('auth-go'), docsLabel: 'pkg.go.dev' },
     ],
   },
   {
     title: 'Developer tooling',
     libraries: [
-      { name: 'coverctl', description: 'Coverage your AI coding agent checks before commit — domain-aware, MCP-native.', repoHref: gh('coverctl'), docsHref: vdoc('coverctl'), docsLabel: 'pkg.go.dev' },
-      { name: 'statekit', description: 'Go-native statecharts, XState-JSON compatible.', repoHref: gh('statekit'), docsHref: vdoc('statekit'), docsLabel: 'pkg.go.dev' },
+      { name: 'coverctl', language: 'Go', description: 'Coverage your AI coding agent checks before commit — domain-aware, MCP-native.', repoHref: gh('coverctl'), docsHref: vdoc('coverctl'), docsLabel: 'pkg.go.dev' },
+      { name: 'statekit', language: 'Go', description: 'Go-native statecharts, XState-JSON compatible.', repoHref: gh('statekit'), docsHref: vdoc('statekit'), docsLabel: 'pkg.go.dev' },
     ],
   },
 ];
