@@ -1,0 +1,105 @@
+---
+import type { JourneyStage } from '../data/portfolio';
+
+interface Props {
+  stage: JourneyStage;
+  index: number;
+}
+
+const { stage, index } = Astro.props;
+---
+
+<div class="stage">
+  <span class="step" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+  <h3 class="title">{stage.title}</h3>
+  <p class="summary">{stage.summary}</p>
+  <ul class="products">
+    {
+      stage.products.map((p) => (
+        <li>
+          <a class="name" href={p.href}>{p.name}</a>
+          <span class="maturity">{p.maturity}</span>
+          <p class="outcome">{p.outcome}</p>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .stage {
+    display: grid;
+    align-content: start;
+    gap: var(--kl-space-2);
+    padding-block-start: var(--kl-space-4);
+    border-block-start: 2px solid var(--kl-border);
+    font-family: var(--kl-font-sans);
+  }
+
+  .stage:hover,
+  .stage:focus-within {
+    border-block-start-color: var(--kl-accent);
+  }
+
+  .step {
+    font-family: var(--kl-font-mono);
+    font-size: var(--kl-text-xs);
+    color: var(--kl-accent);
+  }
+
+  .title {
+    margin: 0;
+    font-size: var(--kl-text-base);
+    font-weight: var(--kl-weight-semibold);
+    color: var(--kl-ink);
+  }
+
+  .summary {
+    margin: 0;
+    font-size: var(--kl-text-sm);
+    line-height: var(--kl-leading-snug);
+    color: var(--kl-ink-tertiary);
+  }
+
+  .products {
+    list-style: none;
+    margin: var(--kl-space-2) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--kl-space-3);
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--kl-space-2);
+  }
+
+  .name {
+    font-size: var(--kl-text-sm);
+    font-weight: var(--kl-weight-semibold);
+    color: var(--kl-ink);
+    text-decoration: none;
+  }
+
+  .name:hover {
+    color: var(--kl-accent);
+    text-decoration: underline;
+  }
+
+  .maturity {
+    font-size: var(--kl-text-xs);
+    letter-spacing: var(--kl-tracking-label);
+    text-transform: uppercase;
+    color: var(--kl-ink-tertiary);
+  }
+
+  .outcome {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: var(--kl-text-sm);
+    line-height: var(--kl-leading-snug);
+    color: var(--kl-ink-secondary);
+  }
+</style>

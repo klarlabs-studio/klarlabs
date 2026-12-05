@@ -1,0 +1,190 @@
+---
+import { jobTitle, type FeaturedProduct } from '../data/portfolio';
+
+interface Props {
+  product: FeaturedProduct;
+}
+
+const { product } = Astro.props;
+const tone = product.maturity.startsWith('Stable') ? 'stable' : product.maturity.startsWith('Early') ? 'early' : 'neutral';
+---
+
+<article class="feature" style={product.accent ? `--feature-accent: ${product.accent}` : undefined}>
+  <div class="top">
+    {
+      product.logo ? (
+        <img class="logo" src={product.logo} alt="" width="40" height="40" />
+      ) : (
+        <span class="logo logo-fallback" aria-hidden="true">{product.name.charAt(0)}</span>
+      )
+    }
+    <span class={`label maturity maturity-${tone}`} data-field="maturity">{product.maturity}</span>
+  </div>
+  <p class="label job" data-field="job">{jobTitle(product.job)}</p>
+  <h3 class="name">{product.name}</h3>
+  <p class="outcome">{product.outcome}</p>
+  <figure class="example">
+    <code><span class="prompt" aria-hidden="true">$ </span>{product.example.command}</code>
+    <figcaption>{product.example.result}</figcaption>
+  </figure>
+  <div class="actions">
+    <a class="next" data-field="next" href={product.next.href}>
+      {product.next.label} <span aria-hidden="true">→</span>
+    </a>
+    {
+      product.overview && (
+        <a class="overview" href={product.overview}>
+          Overview<span class="sr-only"> of {product.name}</span>
+        </a>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .feature {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kl-space-3);
+    padding: var(--kl-space-6);
+    background: var(--kl-surface-raised);
+    border: 1px solid var(--kl-border);
+    border-radius: var(--kl-radius-xl);
+    font-family: var(--kl-font-sans);
+    transition: border-color var(--kl-duration-normal) var(--kl-ease-default);
+  }
+
+  .feature:hover,
+  .feature:focus-within {
+    border-color: var(--kl-accent-border);
+  }
+
+  .top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--kl-space-3);
+  }
+
+  .logo {
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: var(--kl-radius-md);
+    object-fit: contain;
+    background: var(--kl-surface-muted);
+  }
+
+  .logo-fallback {
+    display: grid;
+    place-items: center;
+    font-family: var(--kl-font-mono);
+    font-size: var(--kl-text-md);
+    color: var(--feature-accent, var(--kl-accent));
+  }
+
+  .label {
+    margin: 0;
+    font-size: var(--kl-text-xs);
+    font-weight: var(--kl-weight-medium);
+    letter-spacing: var(--kl-tracking-label);
+    text-transform: uppercase;
+  }
+
+  .maturity {
+    border-radius: var(--kl-radius-full);
+    padding: 2px var(--kl-space-2);
+    line-height: 1.4;
+    text-align: end;
+  }
+
+  .maturity-stable {
+    color: var(--kl-accent-text, var(--kl-accent));
+    background: var(--kl-accent-dim);
+  }
+
+  .maturity-early {
+    color: var(--kl-warning);
+    background: var(--kl-warning-dim);
+  }
+
+  .maturity-neutral {
+    color: var(--kl-ink-secondary);
+    background: var(--kl-surface-muted);
+  }
+
+  .job {
+    color: var(--kl-ink-tertiary);
+  }
+
+  .name {
+    margin: 0;
+    margin-block-start: calc(-1 * var(--kl-space-2));
+    font-size: var(--kl-text-md);
+    font-weight: var(--kl-weight-semibold);
+    letter-spacing: var(--kl-tracking-normal);
+    color: var(--kl-ink);
+  }
+
+  .outcome {
+    margin: 0;
+    flex: 1;
+    font-size: var(--kl-text-sm);
+    line-height: var(--kl-leading-snug);
+    color: var(--kl-ink-secondary);
+  }
+
+  .example {
+    margin: 0;
+    display: grid;
+    gap: var(--kl-space-1);
+  }
+
+  .example code {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: var(--kl-space-2) var(--kl-space-3);
+    border-radius: var(--kl-radius-md);
+    background: var(--kl-surface-muted);
+    font-family: var(--kl-font-mono);
+    font-size: var(--kl-text-sm);
+    color: var(--kl-ink);
+  }
+
+  .prompt {
+    color: var(--kl-ink-tertiary);
+  }
+
+  .example figcaption {
+    font-size: var(--kl-text-xs);
+    color: var(--kl-ink-tertiary);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--kl-space-2) var(--kl-space-4);
+  }
+
+  .next,
+  .overview {
+    font-size: var(--kl-text-sm);
+    font-weight: var(--kl-weight-medium);
+    text-decoration: none;
+  }
+
+  .next {
+    color: var(--kl-accent);
+  }
+
+  .overview {
+    color: var(--kl-ink-tertiary);
+  }
+
+  .next:hover,
+  .overview:hover {
+    text-decoration: underline;
+  }
+</style>

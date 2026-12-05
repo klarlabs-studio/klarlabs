@@ -1,0 +1,128 @@
+---
+import { ossGroups, ossLibraries, type OssLanguage } from '../data/products';
+
+const languages = [...new Set(ossLibraries.map((l) => l.language))] as OssLanguage[];
+const count = (language: OssLanguage) => ossLibraries.filter((l) => l.language === language).length;
+---
+
+<p class="languages">
+  {ossLibraries.length} libraries, organized by capability ·{' '}
+  {languages.map((l, i) => <span>{i > 0 && ' · '}{l} {count(l)}</span>)}
+</p>
+
+{
+  ossGroups.map((group) => (
+    <div class="group">
+      <h3 class="group-title">{group.title}</h3>
+      <ul class="list">
+        {group.libraries.map((lib) => (
+          <li class="entry" data-oss>
+            <a class="name" href={lib.repoHref}>{lib.name}</a>
+            <span class="language" data-field="language">{lib.language}</span>
+            <p class="description">{lib.description}</p>
+            {lib.docsHref && (
+              <a class="docs" href={lib.docsHref}>
+                {lib.docsLabel ?? 'Docs'}<span class="sr-only"> for {lib.name}</span>
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))
+}
+
+<style>
+  .languages {
+    margin: 0;
+    font-family: var(--kl-font-sans);
+    font-size: var(--kl-text-sm);
+    color: var(--kl-ink-tertiary);
+  }
+
+  .group {
+    display: grid;
+    gap: var(--kl-space-3);
+    margin-block-start: var(--kl-space-5);
+  }
+
+  .group-title {
+    margin: 0;
+    font-family: var(--kl-font-sans);
+    font-size: var(--kl-text-sm);
+    font-weight: var(--kl-weight-medium);
+    text-transform: uppercase;
+    letter-spacing: var(--kl-tracking-caps);
+    color: var(--kl-ink-secondary);
+  }
+
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--kl-space-2);
+  }
+
+  .entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--kl-space-2) var(--kl-space-4);
+    padding: var(--kl-space-4);
+    border: 1px solid var(--kl-border);
+    border-radius: var(--kl-radius-lg);
+    transition:
+      border-color var(--kl-duration-fast) var(--kl-ease-default),
+      background var(--kl-duration-fast) var(--kl-ease-default);
+  }
+
+  .entry:hover,
+  .entry:focus-within {
+    border-color: var(--kl-border-strong);
+    background: var(--kl-surface-raised);
+  }
+
+  .name {
+    min-inline-size: 7rem;
+    font-family: var(--kl-font-mono);
+    font-size: var(--kl-text-sm);
+    font-weight: var(--kl-weight-medium);
+    color: var(--kl-accent);
+    text-decoration: none;
+  }
+
+  .name:hover {
+    text-decoration: underline;
+  }
+
+  .language {
+    min-inline-size: 5.5rem;
+    font-family: var(--kl-font-sans);
+    font-size: var(--kl-text-xs);
+    letter-spacing: var(--kl-tracking-label);
+    text-transform: uppercase;
+    color: var(--kl-ink-tertiary);
+  }
+
+  .description {
+    flex: 1;
+    min-inline-size: 12rem;
+    margin: 0;
+    font-family: var(--kl-font-sans);
+    font-size: var(--kl-text-sm);
+    line-height: var(--kl-leading-snug);
+    color: var(--kl-ink-secondary);
+  }
+
+  .docs {
+    font-family: var(--kl-font-sans);
+    font-size: var(--kl-text-xs);
+    color: var(--kl-ink-tertiary);
+    text-decoration: none;
+  }
+
+  .docs:hover {
+    color: var(--kl-accent);
+  }
+</style>
