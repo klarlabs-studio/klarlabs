@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'apps/klarlabs.de/**'
+      - 'apps/klarlabs-site-contact/**'
       - 'packages/ui/**'
       - 'pnpm-lock.yaml'
       - '.github/workflows/deploy-site.yml'
@@ -51,3 +52,39 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # The contact-form mail service, a second container in the site's pod.
+  # Same tags as the site image, so a site-vX.Y.Z release covers both.
+  build-push-contact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
+        with:
+          images: ghcr.io/klarlabs-studio/klarlabs-site-contact
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=long,enable={{is_default_branch}}
+            type=match,pattern=site-v(\d+\.\d+\.\d+),group=1
+            type=match,pattern=site-v(\d+\.\d+),group=1
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/site-v') }}
+
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: apps/klarlabs-site-contact
+          file: apps/klarlabs-site-contact/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          cache-from: type=gha,scope=contact
+          cache-to: type=gha,mode=max,scope=contact
