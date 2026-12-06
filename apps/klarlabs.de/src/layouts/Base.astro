@@ -24,12 +24,9 @@ const { title, description, theme = 'dark', themeToggle = false } = Astro.props;
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={Astro.url} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
-      rel="stylesheet"
-    />
+    {/* Fonts are served from this site, so a visit contacts no third party. */}
+    <link rel="preload" href="/fonts/dm-sans-normal-latin-9eb71af0.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
     <title>{title}</title>
     {/* Marks a scripted page, so only a page that will upgrade its custom
         elements hides them while they load. Without JavaScript nothing is
