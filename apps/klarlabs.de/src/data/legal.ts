@@ -34,7 +34,9 @@ export const operator = {
   postalCodeCity: field('Postal code and city', true, '81373 München'),
   country: field('Country', true, 'Germany'),
   email: field('Contact email', true, studio.contactEmail),
-  phone: field('Phone number, or another direct and fast way to reach you besides email'),
+  // Owner: a contact form instead of a phone number, as the second fast way to
+  // reach the operator besides email. Pending until the form is built.
+  contactForm: field('Contact form, as a second direct and fast way to reach you besides email'),
   // Owner: no commercial register entry.
   register: notApplicable('Register court and register number, if registered in a commercial register'),
   // Owner: no VAT identification number.
@@ -46,10 +48,11 @@ export const operator = {
 /** Facts about how klarlabs.de is hosted, for the privacy policy. */
 export const hosting = {
   provider: field('Hosting provider: name and address of the company that runs the servers', true, 'Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germany'),
-  location: field('Where the servers are located (country)', true, 'Germany'),
+  // Owner, verified with hcloud: two nodes in hel1, one in fsn1.
+  location: field('Where the servers are located (country)', true, 'Germany (Falkenstein) and Finland (Helsinki), both in the EU'),
   logRetention: field('Whether web server access logs are stored, and for how long'),
   processingAgreement: field('Whether a data processing agreement (Art. 28 GDPR) is in place with the hosting provider'),
-  emailProvider: field('Email provider that receives mail sent to the contact address: name and country'),
+  emailProvider: field('Email provider that receives mail sent to the contact address: name and country', true, 'Hetzner Online GmbH, Germany'),
 };
 
 /** The date the privacy policy takes effect. */

@@ -161,7 +161,10 @@ test('Impressum and privacy policy name the operator and mark what is missing', 
   for (const absent of ['Register entry', 'VAT identification number', 'USt-IdNr']) {
     assert.ok(!impressum.includes(absent), `Impressum leaves out "${absent}": it does not apply`);
   }
-  assert.ok(text(page('privacy')).includes('Hetzner Online GmbH'), 'privacy policy names the hosting provider');
+  const privacy = text(page('privacy'));
+  assert.ok(privacy.includes('Hetzner Online GmbH, Industriestr. 25'), 'privacy policy names the hosting provider');
+  assert.ok(privacy.includes('Germany (Falkenstein) and Finland (Helsinki)'), 'privacy policy names both server locations');
+  assert.ok(privacy.includes('Email provider: Hetzner Online GmbH, Germany'), 'privacy policy names the email provider');
 });
 
 test('no page loads resources from a third party', () => {
