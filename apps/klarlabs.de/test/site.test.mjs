@@ -284,3 +284,15 @@ for (const path of pages()) {
     assert.equal(new Set(ids).size, ids.length, 'ids are unique');
   });
 }
+
+test('RollOps product page uses its brand mark and favicon', () => {
+  const page = content(join(DIST, 'products/rollops/index.html'));
+  const icon = (html) =>
+    [...html.matchAll(/<link\b[^>]*>/gi)].map(([tag]) => tag).find((tag) => attr(tag, 'rel') === 'icon');
+  assert.match(page, /<img\b[^>]*src="\/logos\/rollops-mark\.svg"[^>]*alt="RollOps logo"/);
+  assert.equal(attr(icon(page) ?? '', 'href'), '/logos/rollops-favicon.svg');
+  assert.equal(attr(icon(home) ?? '', 'href'), '/favicon.svg');
+  for (const asset of ['rollops-mark.svg', 'rollops-favicon.svg']) {
+    assert.match(readFileSync(join(DIST, 'logos', asset), 'utf8'), /<svg\b/);
+  }
+});
