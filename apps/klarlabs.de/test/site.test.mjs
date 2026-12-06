@@ -165,6 +165,7 @@ test('Impressum and privacy policy name the operator and mark what is missing', 
   assert.ok(privacy.includes('Hetzner Online GmbH, Industriestr. 25'), 'privacy policy names the hosting provider');
   assert.ok(privacy.includes('Germany (Falkenstein) and Finland (Helsinki)'), 'privacy policy names both server locations');
   assert.ok(privacy.includes('Email provider: Hetzner Online GmbH, Germany'), 'privacy policy names the email provider');
+  assert.ok(privacy.includes('deletes them after 14 days'), 'privacy policy states how long access logs are kept');
 });
 
 test('no page loads resources from a third party', () => {

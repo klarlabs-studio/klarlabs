@@ -50,7 +50,14 @@ export const hosting = {
   provider: field('Hosting provider: name and address of the company that runs the servers', true, 'Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germany'),
   // Owner, verified with hcloud: two nodes in hel1, one in fsn1.
   location: field('Where the servers are located (country)', true, 'Germany (Falkenstein) and Finland (Helsinki), both in the EU'),
-  logRetention: field('Whether web server access logs are stored, and for how long'),
+  // Owner, verified on the cluster: nginx logs to stdout, node logs are
+  // size-rotated, Loki (self-hosted, same cluster) deletes after 14 days,
+  // Traefik keeps no access log.
+  logRetention: field(
+    'Whether web server access logs are stored, and for how long',
+    true,
+    'Each request is logged with your full IP address, the time, the URL requested, the response status, the referring page and your user agent. The logs stay on the cluster nodes until they are rotated out by size, and are kept in a self-hosted log store (Loki) on the same Hetzner servers, which deletes them after 14 days. The load balancer in front of the site (Traefik) keeps no access log.',
+  ),
   processingAgreement: field('Whether a data processing agreement (Art. 28 GDPR) is in place with the hosting provider'),
   emailProvider: field('Email provider that receives mail sent to the contact address: name and country', true, 'Hetzner Online GmbH, Germany'),
 };
