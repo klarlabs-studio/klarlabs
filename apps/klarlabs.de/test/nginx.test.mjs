@@ -121,9 +121,14 @@ test('the forwarded client is the last X-Forwarded-For entry, shortened', () => 
   }
 });
 
+test('redirects inside the site are relative, not to the internal port', () => {
+  const main = conf.split(/\bserver\s*\{/).slice(1).find((server) => /default_server/.test(server));
+  assert.match(main, /^\s*absolute_redirect\s+off\s*;/m, 'the site server sets absolute_redirect off');
+});
+
 const docker = spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0;
 
-test('the real nginx image logs only shortened addresses', { skip: !docker && 'Docker is not available here' }, () => {
+test('the real nginx image logs only shortened addresses and redirects relatively', { skip: !docker && 'Docker is not available here' }, () => {
   assert.ok(IMAGE, 'the Dockerfile names the nginx image');
   const root = mkdtempSync(join(tmpdir(), 'klarlabs-nginx-'));
   writeFileSync(join(root, 'index.html'), '<!doctype html><title>t</title>');
@@ -145,6 +150,9 @@ test('the real nginx image logs only shortened addresses', { skip: !docker && 'D
     for (let i = 0; i < 50 && request('192.0.2.1').status !== 0; i++) spawnSync('sleep', ['0.2']);
     request('198.51.100.23, 203.0.113.77');
     request('2001:db8:85a3:8d3:1319:8a2e:370:7348');
+
+    const redirect = run('exec', name, 'wget', '-S', '-O', '/dev/null', 'http://127.0.0.1:8080/products/iri/');
+    assert.match(redirect.stderr, /^\s*Location: \/products\/kraftsport-coach\/\s*$/m, `redirect Location is relative:\n${redirect.stderr}`);
 
     const logs = run('logs', name);
     const lines = (logs.stdout + logs.stderr).split('\n').filter((l) => l.includes('"GET / HTTP'));
