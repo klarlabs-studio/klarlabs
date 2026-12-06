@@ -24,6 +24,7 @@ const statusVariant = product.status === 'coming-soon' ? 'neutral' : 'accent';
   title={`${product.name} — ${product.tagline} | Klarlabs`}
   description={product.description}
   theme={product.theme}
+  favicon={product.favicon}
 >
   <div class="product-page" style={product.accent ? `--product-accent: ${product.accent}` : undefined}>
     <kl-nav>
