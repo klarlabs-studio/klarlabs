@@ -29,11 +29,23 @@ import { operator } from '../../data/legal';
     Phone: <OwnerValue field={operator.phone} />
   </p>
 
-  <h2>Register entry</h2>
-  <p><OwnerValue field={operator.register} /></p>
+  {
+    !operator.register.notApplicable && (
+      <Fragment>
+        <h2>Register entry</h2>
+        <p><OwnerValue field={operator.register} /></p>
+      </Fragment>
+    )
+  }
 
-  <h2>VAT identification number</h2>
-  <p><OwnerValue field={operator.vatId} /></p>
+  {
+    !operator.vatId.notApplicable && (
+      <Fragment>
+        <h2>VAT identification number</h2>
+        <p><OwnerValue field={operator.vatId} /></p>
+      </Fragment>
+    )
+  }
 
   <h2>Responsible for editorial content</h2>
   <p>

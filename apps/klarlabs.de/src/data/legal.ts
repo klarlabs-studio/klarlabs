@@ -18,9 +18,14 @@ export interface OwnerField {
   value?: string;
   /** Required by law for this site, or only when it applies. */
   required: boolean;
+  /** The owner confirmed it does not apply: the page leaves it out entirely. */
+  notApplicable?: boolean;
 }
 
 const field = (label: string, required = true, value?: string): OwnerField => ({ label, required, value });
+
+/** An optional field the owner confirmed does not apply. */
+const notApplicable = (label: string): OwnerField => ({ label, required: false, notApplicable: true });
 
 /** Provider identification under § 5 DDG. */
 export const operator = {
@@ -30,16 +35,18 @@ export const operator = {
   country: field('Country', true, 'Germany'),
   email: field('Contact email', true, studio.contactEmail),
   phone: field('Phone number, or another direct and fast way to reach you besides email'),
-  register: field('Register court and register number, if registered in a commercial register', false),
-  vatId: field('VAT identification number (USt-IdNr.) under § 27a UStG, if one has been issued', false),
+  // Owner: no commercial register entry.
+  register: notApplicable('Register court and register number, if registered in a commercial register'),
+  // Owner: no VAT identification number.
+  vatId: notApplicable('VAT identification number (USt-IdNr.) under § 27a UStG, if one has been issued'),
   /** § 18 Abs. 2 MStV applies to the journalistic-editorial content under /writing/. */
-  editorialResponsible: field('Person responsible for editorial content under § 18 Abs. 2 MStV, with address'),
+  editorialResponsible: field('Person responsible for editorial content under § 18 Abs. 2 MStV, with address', true, 'Felix Geelhaar, Oetztaler Straße 6A, 81373 München, Germany'),
 };
 
 /** Facts about how klarlabs.de is hosted, for the privacy policy. */
 export const hosting = {
-  provider: field('Hosting provider: name and address of the company that runs the servers'),
-  location: field('Where the servers are located (country)'),
+  provider: field('Hosting provider: name and address of the company that runs the servers', true, 'Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germany'),
+  location: field('Where the servers are located (country)', true, 'Germany'),
   logRetention: field('Whether web server access logs are stored, and for how long'),
   processingAgreement: field('Whether a data processing agreement (Art. 28 GDPR) is in place with the hosting provider'),
   emailProvider: field('Email provider that receives mail sent to the contact address: name and country'),
@@ -51,7 +58,7 @@ export const privacyEffectiveDate = field('Effective date of this privacy policy
 const all: OwnerField[] = [...Object.values(operator), ...Object.values(hosting), privacyEffectiveDate];
 
 /** Every field the owner still has to fill in, for the build warning. */
-export const missingOwnerFields = (): OwnerField[] => all.filter((f) => !f.value);
+export const missingOwnerFields = (): OwnerField[] => all.filter((f) => !f.value && !f.notApplicable);
 
 let warned = false;
 

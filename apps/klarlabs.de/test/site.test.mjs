@@ -156,6 +156,12 @@ test('Impressum and privacy policy name the operator and mark what is missing', 
       assert.match(text(mark), /to be provided by the owner/i, `${slug}: placeholder is labelled`);
     }
   }
+  const impressum = text(page('impressum'));
+  assert.ok(impressum.includes('MStV): Felix Geelhaar'), 'editorial responsibility is named');
+  for (const absent of ['Register entry', 'VAT identification number', 'USt-IdNr']) {
+    assert.ok(!impressum.includes(absent), `Impressum leaves out "${absent}": it does not apply`);
+  }
+  assert.ok(text(page('privacy')).includes('Hetzner Online GmbH'), 'privacy policy names the hosting provider');
 });
 
 test('no page loads resources from a third party', () => {
