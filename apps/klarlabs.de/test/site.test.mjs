@@ -109,6 +109,64 @@ test('ventures and labs are a separate section from the developer journey', () =
     assert.ok(text(studio).includes(name), name);
   }
   assert.ok(/Labs/.test(text(studio)), 'labs are marked');
+  assert.ok(!text(studio).includes('Vorhut'), 'Vorhut is a product, not a Labs project');
+});
+
+test('Vorhut is a product in the Manage and operate stage', () => {
+  const journey = section(home, 'journey');
+  const operate = journey.slice(journey.indexOf('Manage and operate'));
+  assert.ok(anchors(operate).some((a) => a.label.includes('Vorhut') && a.href === '/products/vorhut/'));
+});
+
+const page = (slug) => content(join(DIST, slug, 'index.html'));
+
+test('Vee, Scout and Vorhut have overview pages stating their maturity', () => {
+  for (const [slug, name, maturity] of [
+    ['products/vee', 'Vee', 'Early · v0.1'],
+    ['products/scout', 'Scout', 'Stable · v1'],
+    ['products/vorhut', 'Vorhut', 'Design-partner pilot'],
+  ]) {
+    const html = page(slug);
+    assert.equal(text(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? ''), name, `${slug} heading`);
+    assert.ok(text(html).includes(maturity), `${slug} states "${maturity}"`);
+  }
+  const featured = section(home, 'products');
+  for (const slug of ['vee', 'scout']) {
+    assert.ok(anchors(featured).some((a) => a.href === `/products/${slug}/`), `featured ${slug} links its overview`);
+  }
+});
+
+test('every page links the Impressum, the privacy policy and the contact address', () => {
+  for (const path of pages()) {
+    const footer = content(path).slice(content(path).lastIndexOf('<footer'));
+    const hrefs = anchors(footer).map((a) => a.href);
+    for (const href of ['/impressum/', '/privacy/', 'mailto:felix@felixgeelhaar.de']) {
+      assert.ok(hrefs.includes(href), `${relative(DIST, path)} footer links ${href}`);
+    }
+  }
+});
+
+test('Impressum and privacy policy name the operator and mark what is missing', () => {
+  for (const slug of ['impressum', 'privacy']) {
+    const body = text(page(slug));
+    for (const value of ['Felix Geelhaar', 'Oetztaler Straße 6A', '81373 München', 'felix@felixgeelhaar.de']) {
+      assert.ok(body.includes(value), `${slug} contains ${value}`);
+    }
+    for (const [mark] of page(slug).matchAll(/<mark\b[^>]*data-owner-todo[^>]*>[\s\S]*?<\/mark>/gi)) {
+      assert.match(text(mark), /to be provided by the owner/i, `${slug}: placeholder is labelled`);
+    }
+  }
+});
+
+test('no page loads resources from a third party', () => {
+  for (const path of pages()) {
+    const html = readFileSync(path, 'utf8');
+    for (const [tag] of html.matchAll(/<(?:link|script|img|iframe)\b[^>]*>/gi)) {
+      if (/^<link\b/i.test(tag) && !/rel="(?:stylesheet|preload|icon|preconnect|modulepreload)"/i.test(tag)) continue;
+      const url = attr(tag, 'href') ?? attr(tag, 'src') ?? '';
+      assert.ok(!/^(?:https?:)?\/\//.test(url), `${relative(DIST, path)} loads ${url}`);
+    }
+  }
 });
 
 test('footer links writing on this site', () => {
