@@ -35,8 +35,8 @@ export const operator = {
   country: field('Country', true, 'Germany'),
   email: field('Contact email', true, studio.contactEmail),
   // Owner: a contact form instead of a phone number, as the second fast way to
-  // reach the operator besides email. Pending until the form is built.
-  contactForm: field('Contact form, as a second direct and fast way to reach you besides email'),
+  // reach the operator besides email (apps/klarlabs-site-contact).
+  contactForm: field('Contact form, as a second direct and fast way to reach you besides email', true, '/contact/'),
   // Owner: no commercial register entry.
   register: notApplicable('Register court and register number, if registered in a commercial register'),
   // Owner: no VAT identification number.

@@ -187,6 +187,75 @@ test('footer links writing on this site', () => {
   assert.ok(anchors(footer).some((a) => a.href === '/writing/'), 'footer Writing link stays on klarlabs.de');
 });
 
+/** The service's own limits, so the form and the server cannot drift apart. */
+const serviceLimits = (() => {
+  const src = readFileSync(new URL('../../klarlabs-site-contact/submission.go', import.meta.url), 'utf8');
+  const constant = (name) => Number(src.match(new RegExp(`\\b${name}\\s*=\\s*(\\d+)`))?.[1]);
+  return { name: constant('maxName'), email: constant('maxEmail'), messageMin: constant('minMessage'), messageMax: constant('maxMessage') };
+})();
+
+test('the contact form works without JavaScript and matches the service', () => {
+  const html = page('contact');
+  const form = html.match(/<form\b[^>]*>[\s\S]*?<\/form>/i)?.[0];
+  assert.ok(form, 'the contact page has a form in its HTML');
+  const open = form.match(/<form\b[^>]*>/i)[0];
+  assert.equal(attr(open, 'method'), 'post');
+  assert.equal(attr(open, 'action'), '/contact/send');
+  assert.match(form, /<button\b[^>]*type="submit"[^>]*>\s*Send message\s*<\/button>/i, 'a native submit button');
+  assert.ok(!/<kl-button\b/i.test(form), 'no custom element is needed to submit');
+
+  const control = (name) => form.match(new RegExp(`<(?:input|textarea)\\b[^>]*\\sname="${name}"[^>]*>`, 'i'))?.[0];
+  const labelled = (tag) => new RegExp(`<label\\b[^>]*\\sfor="${attr(tag, 'id')}"`, 'i').test(form);
+  for (const [name, max] of [['name', serviceLimits.name], ['email', serviceLimits.email], ['message', serviceLimits.messageMax]]) {
+    const tag = control(name);
+    assert.ok(tag, `a ${name} field`);
+    assert.ok(labelled(tag), `the ${name} field has a label`);
+    assert.match(tag, /\srequired\b/, `the ${name} field is required`);
+    assert.equal(Number(attr(tag, 'maxlength')), max, `the ${name} field's maxlength matches the service`);
+  }
+  assert.equal(attr(control('email'), 'type'), 'email');
+  assert.equal(Number(attr(control('message'), 'minlength')), serviceLimits.messageMin, 'the message minlength matches the service');
+
+  const trap = form.match(/<div\b[^>]*aria-hidden="true"[^>]*>([\s\S]*?)<\/div>/i);
+  assert.ok(trap, 'the honeypot is hidden from assistive technology');
+  const honeypot = control('website');
+  assert.ok(honeypot && trap[1].includes(honeypot), 'the honeypot field is inside the hidden container');
+  assert.equal(attr(honeypot, 'tabindex'), '-1', 'the honeypot cannot be reached with the keyboard');
+  assert.equal(attr(honeypot, 'autocomplete'), 'off', 'the browser does not fill in the honeypot');
+
+  assert.ok(anchors(html).some((a) => a.href === 'mailto:felix@felixgeelhaar.de'), 'the page offers email too');
+  assert.ok(anchors(html).some((a) => a.href === '/privacy/#contact-form'), 'the page links the privacy section');
+  assert.ok(text(html).includes('See the privacy policy.'), 'the privacy link is set off by a space');
+});
+
+test('every contact result page exists and offers the email address', () => {
+  for (const outcome of ['sent', 'invalid', 'limited', 'failed']) {
+    const html = page(`contact/${outcome}`);
+    assert.match(html, /<p\b[^>]*role="status"/, `${outcome}: the result is announced`);
+    assert.ok(anchors(html).some((a) => a.href === 'mailto:felix@felixgeelhaar.de'), `${outcome}: offers email`);
+  }
+  assert.ok(anchors(page('contact/failed')).some((a) => a.href === '/contact/'), 'a failed message can be retried');
+});
+
+test('the Impressum and the privacy policy cover the contact form', () => {
+  const impressum = page('impressum');
+  assert.ok(anchors(impressum).some((a) => a.href === '/contact/'), 'the Impressum links the contact form');
+  assert.ok(!/data-owner-todo/.test(impressum), 'the Impressum has no open owner fields');
+
+  const privacy = page('privacy');
+  assert.match(privacy, /<h2\b[^>]*id="contact-form"/, 'the privacy policy has a contact form section');
+  const body = text(privacy);
+  for (const statement of [
+    'we process your name, your email address and your message in order to answer you',
+    'through our email provider, Hetzner Online GmbH, Germany, under the data processing agreement',
+    'the website itself does not store it',
+    "your IP address is held in the server's memory for up to one hour",
+    'It is not written to disk or logged',
+  ]) {
+    assert.ok(body.includes(statement), `privacy policy states: ${statement}`);
+  }
+});
+
 for (const path of pages()) {
   const name = relative(DIST, path);
   test(`accessibility basics: ${name}`, () => {

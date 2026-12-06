@@ -1,0 +1,20 @@
+---
+import LegalPage from '../../layouts/LegalPage.astro';
+import { studio } from '../../data/portfolio';
+import { contactResults, type ContactOutcome } from '../../data/contact';
+
+export function getStaticPaths() {
+  return (Object.keys(contactResults) as ContactOutcome[]).map((outcome) => ({ params: { outcome } }));
+}
+
+const outcome = Astro.params.outcome as ContactOutcome;
+const result = contactResults[outcome];
+---
+
+<LegalPage title={result.title} description="The result of sending the Klarlabs contact form.">
+  <p role="status">{result.text}</p>
+  <p>
+    Email: <a href={`mailto:${studio.contactEmail}`}>{studio.contactEmail}</a>
+  </p>
+  {result.retry ? <p><a href="/contact/">Back to the contact form</a></p> : <p><a href="/">Back to the home page</a></p>}
+</LegalPage>

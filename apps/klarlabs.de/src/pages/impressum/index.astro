@@ -26,7 +26,14 @@ import { operator } from '../../data/legal';
       )
     }
     <br />
-    Contact form: <OwnerValue field={operator.contactForm} />
+    Contact form:{' '}
+    {
+      operator.contactForm.value ? (
+        <a href={operator.contactForm.value}>klarlabs.de{operator.contactForm.value}</a>
+      ) : (
+        <OwnerValue field={operator.contactForm} />
+      )
+    }
   </p>
 
   {
