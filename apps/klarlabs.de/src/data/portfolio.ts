@@ -177,14 +177,12 @@ export const labs: StudioEntry[] = [
 export const studio = {
   github: 'https://github.com/klarlabs-studio',
   founder: { label: 'felixgeelhaar.de', href: 'https://felixgeelhaar.de' },
-  // TODO(owner): public contact or support address. Rendered only when set.
-  contactEmail: undefined as string | undefined,
-  // TODO(owner): Impressum and Datenschutz pages are required for a German
-  // site and do not exist yet. Each link renders only once its URL is set.
+  contactEmail: 'felix@felixgeelhaar.de',
+  /** The operator's details on these pages live in src/data/legal.ts. */
   legal: [
-    { label: 'Impressum', href: undefined as string | undefined },
-    { label: 'Privacy', href: undefined as string | undefined },
-  ],
+    { label: 'Impressum', href: '/impressum/' },
+    { label: 'Privacy', href: '/privacy/' },
+  ] satisfies Destination[],
 };
 
 /**

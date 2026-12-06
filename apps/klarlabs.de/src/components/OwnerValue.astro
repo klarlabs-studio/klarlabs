@@ -1,0 +1,31 @@
+---
+import type { OwnerField } from '../data/legal';
+
+interface Props {
+  field: OwnerField;
+}
+
+const { field } = Astro.props;
+---
+
+{
+  field.value ? (
+    <Fragment>{field.value}</Fragment>
+  ) : (
+    <mark class="owner-todo" data-owner-todo>
+      {field.required ? 'To be provided by the owner' : 'If applicable, to be provided by the owner'}: {field.label}
+    </mark>
+  )
+}
+
+<style>
+  /* Deliberately loud: a placeholder must never pass for legal content. */
+  .owner-todo {
+    padding: 0 var(--kl-space-1);
+    border: 1px dashed var(--kl-warning);
+    border-radius: var(--kl-radius-sm);
+    background: var(--kl-warning-dim);
+    color: var(--kl-warning);
+    font-style: normal;
+  }
+</style>

@@ -1,0 +1,28 @@
+---
+import { studio } from '../data/portfolio';
+---
+
+<nav class="legal" aria-label="Legal">
+  {studio.legal.map((l) => <a href={l.href}>{l.label}</a>)}
+  {studio.contactEmail && <a href={`mailto:${studio.contactEmail}`}>Contact</a>}
+</nav>
+
+<style>
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kl-space-2) var(--kl-space-4);
+  }
+
+  .legal a {
+    font-family: var(--kl-font-sans);
+    font-size: var(--kl-text-sm);
+    color: var(--kl-ink-tertiary);
+    text-decoration: none;
+  }
+
+  .legal a:hover {
+    color: var(--kl-accent);
+    text-decoration: underline;
+  }
+</style>

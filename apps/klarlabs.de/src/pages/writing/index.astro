@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import LegalLinks from '../../components/LegalLinks.astro';
 import { articles } from '../../data/articles';
 
 const sorted = [...articles].sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -56,6 +57,7 @@ const fmt = (iso: string) =>
 
   <footer>
     <kl-klarlabs-badge href="/"></kl-klarlabs-badge>
+    <LegalLinks />
     <span class="footer-place">Munich, Germany · © 2026 Klarlabs</span>
   </footer>
 </Base>

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import LegalLinks from '../../components/LegalLinks.astro';
 import { products, type Product } from '../../data/products';
 
 export function getStaticPaths() {
@@ -116,6 +117,7 @@ const statusVariant = product.status === 'coming-soon' ? 'neutral' : 'accent';
 
     <footer>
       <kl-klarlabs-badge href="/"></kl-klarlabs-badge>
+      <LegalLinks />
       <span class="footer-place">Munich, Germany · © 2026 Klarlabs</span>
     </footer>
   </div>

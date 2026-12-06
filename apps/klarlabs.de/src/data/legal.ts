@@ -1,0 +1,67 @@
+/**
+ * The operator's legal details for the Impressum and the privacy policy.
+ *
+ * Values set here were provided by the owner (December 2026).
+ *
+ * TODO(owner): every field below without a `value` is legal data only the
+ * owner can supply. Until it is set, the page shows a visible "To be provided
+ * by the owner" placeholder in its place, and the build lists it as a warning.
+ * Nothing here is filled in by assumption. Have the final texts checked
+ * before the pages go live.
+ */
+
+import { studio } from './portfolio';
+
+export interface OwnerField {
+  /** What the value is, shown in the placeholder while it is missing. */
+  label: string;
+  value?: string;
+  /** Required by law for this site, or only when it applies. */
+  required: boolean;
+}
+
+const field = (label: string, required = true, value?: string): OwnerField => ({ label, required, value });
+
+/** Provider identification under § 5 DDG. */
+export const operator = {
+  name: field('Full name of the operator (or company name with its legal form and its representative)', true, 'Felix Geelhaar'),
+  street: field('Street and house number of a serviceable address (no P.O. box)', true, 'Oetztaler Straße 6A'),
+  postalCodeCity: field('Postal code and city', true, '81373 München'),
+  country: field('Country', true, 'Germany'),
+  email: field('Contact email', true, studio.contactEmail),
+  phone: field('Phone number, or another direct and fast way to reach you besides email'),
+  register: field('Register court and register number, if registered in a commercial register', false),
+  vatId: field('VAT identification number (USt-IdNr.) under § 27a UStG, if one has been issued', false),
+  /** § 18 Abs. 2 MStV applies to the journalistic-editorial content under /writing/. */
+  editorialResponsible: field('Person responsible for editorial content under § 18 Abs. 2 MStV, with address'),
+};
+
+/** Facts about how klarlabs.de is hosted, for the privacy policy. */
+export const hosting = {
+  provider: field('Hosting provider: name and address of the company that runs the servers'),
+  location: field('Where the servers are located (country)'),
+  logRetention: field('Whether web server access logs are stored, and for how long'),
+  processingAgreement: field('Whether a data processing agreement (Art. 28 GDPR) is in place with the hosting provider'),
+  emailProvider: field('Email provider that receives mail sent to the contact address: name and country'),
+};
+
+/** The date the privacy policy takes effect. */
+export const privacyEffectiveDate = field('Effective date of this privacy policy');
+
+const all: OwnerField[] = [...Object.values(operator), ...Object.values(hosting), privacyEffectiveDate];
+
+/** Every field the owner still has to fill in, for the build warning. */
+export const missingOwnerFields = (): OwnerField[] => all.filter((f) => !f.value);
+
+let warned = false;
+
+/** Lists the missing fields once per build, so they cannot go unnoticed. */
+export const warnMissingOwnerFields = (): void => {
+  const missing = missingOwnerFields();
+  if (warned || missing.length === 0) return;
+  warned = true;
+  console.warn(
+    `\n[legal] ${missing.length} owner field(s) in src/data/legal.ts are not set yet; the Impressum and Privacy pages show placeholders:\n` +
+      missing.map((f) => `  - ${f.label}${f.required ? '' : ' (only if it applies)'}`).join('\n'),
+  );
+};

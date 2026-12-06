@@ -1,0 +1,43 @@
+---
+import LegalPage from '../../layouts/LegalPage.astro';
+import OwnerValue from '../../components/OwnerValue.astro';
+import { operator } from '../../data/legal';
+---
+
+<LegalPage title="Impressum" description="Legal notice for klarlabs.de under § 5 DDG.">
+  <p>Information under § 5 of the German Digital Services Act (DDG).</p>
+
+  <h2>Provider</h2>
+  <address>
+    <OwnerValue field={operator.name} /><br />
+    <OwnerValue field={operator.street} /><br />
+    <OwnerValue field={operator.postalCodeCity} /><br />
+    <OwnerValue field={operator.country} />
+  </address>
+
+  <h2>Contact</h2>
+  <p>
+    Email:{' '}
+    {
+      operator.email.value ? (
+        <a href={`mailto:${operator.email.value}`}>{operator.email.value}</a>
+      ) : (
+        <OwnerValue field={operator.email} />
+      )
+    }
+    <br />
+    Phone: <OwnerValue field={operator.phone} />
+  </p>
+
+  <h2>Register entry</h2>
+  <p><OwnerValue field={operator.register} /></p>
+
+  <h2>VAT identification number</h2>
+  <p><OwnerValue field={operator.vatId} /></p>
+
+  <h2>Responsible for editorial content</h2>
+  <p>
+    Responsible under § 18 (2) of the German Interstate Media Treaty (MStV):{' '}
+    <OwnerValue field={operator.editorialResponsible} />
+  </p>
+</LegalPage>
