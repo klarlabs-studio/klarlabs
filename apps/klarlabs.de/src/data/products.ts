@@ -58,6 +58,28 @@ export const products: Product[] = [
     ctaLabel: 'Open Vorhut',
   },
   {
+    slug: 'rollops',
+    line: 'operate',
+    name: 'RollOps',
+    tagline: 'Ship the same release through every environment.',
+    description: 'Open-source software delivery with immutable releases, reviewed deployment plans, verification, and rollback.',
+    theme: 'dark',
+    accent: '#38BDF8',
+    status: 'live',
+    problem:
+      'Operators, CI jobs, and agents can all deploy software. When they use different tools and policies, it is hard to tell exactly what shipped, who approved it, or which release can be restored.',
+    solution:
+      'RollOps v1 gives every caller the same delivery workflow. Register a digest-pinned artifact, review the plan, verify the deployment, and promote the release. Run it locally with SQLite or self-host the daemon on a VPS or Kubernetes.',
+    features: [
+      { heading: 'Immutable releases', body: 'Tie each release to a source revision and artifact digests. Promote the same build through environments and see the evidence in its deployment timeline.' },
+      { heading: 'Reviewed changes', body: 'Approve an exact plan, gate promotion on verification, and restore a verified release through a reviewed rollback plan.' },
+      { heading: 'Shared policy', body: 'Operate through the CLI, dashboard, HTTP, gRPC, MCP, or GitOps. Every entry point uses the same deployment policy.' },
+      { heading: 'v1 in production', body: 'The December 2026 cutover migrated 12 GitOps watches and verified 37 Kubernetes workloads across 11 namespaces. All 37 matched their registered v1 image baselines.' },
+    ],
+    ctaHref: 'https://github.com/klarlabs-studio/rollops',
+    ctaLabel: 'Get RollOps v1',
+  },
+  {
     slug: 'tokenops',
     line: 'operate',
     logo: '/logos/tokenops.svg',
