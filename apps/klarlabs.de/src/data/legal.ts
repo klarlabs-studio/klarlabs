@@ -52,11 +52,12 @@ export const hosting = {
   location: field('Where the servers are located (country)', true, 'Germany (Falkenstein) and Finland (Helsinki), both in the EU'),
   // Owner, verified on the cluster: nginx logs to stdout, node logs are
   // size-rotated, Loki (self-hosted, same cluster) deletes after 14 days,
-  // Traefik keeps no access log.
+  // Traefik keeps no access log. Owner decision: addresses are shortened
+  // before they are logged (nginx.conf, checked by test/nginx.test.mjs).
   logRetention: field(
     'Whether web server access logs are stored, and for how long',
     true,
-    'Each request is logged with your full IP address, the time, the URL requested, the response status, the referring page and your user agent. The logs stay on the cluster nodes until they are rotated out by size, and are kept in a self-hosted log store (Loki) on the same Hetzner servers, which deletes them after 14 days. The load balancer in front of the site (Traefik) keeps no access log.',
+    'Each request is logged with a shortened IP address, the time, the URL requested, the response status, the referring page and your user agent. The address is shortened before it is written: the last part of an IPv4 address is set to zero, and an IPv6 address keeps only its first 48 bits, so the log does not contain your full address. The logs are kept for up to 14 days: on the cluster nodes until they are rotated out by size, and in a self-hosted log store (Loki) on the same Hetzner servers, which deletes them after 14 days. The load balancer in front of the site (Traefik) keeps no access log.',
   ),
   processingAgreement: field('Whether a data processing agreement (Art. 28 GDPR) is in place with the hosting provider'),
   emailProvider: field('Email provider that receives mail sent to the contact address: name and country', true, 'Hetzner Online GmbH, Germany'),
