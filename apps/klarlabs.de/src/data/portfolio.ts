@@ -69,9 +69,10 @@ export const featured: FeaturedProduct[] = [
     job: 'verify',
     outcome:
       'Verify code changes before shipping: review a change with the reviewers you configure, then decide with a deterministic local quality gate.',
-    maturity: 'Early · v0.1 release candidate',
+    maturity: 'Early · v0.1',
     example: { command: 'vee review --base main', result: 'A saved review and a gate decision, stored in the repository.' },
     next: { label: 'Install Vee from GitHub', href: gh('vee') },
+    overview: '/products/vee/',
   },
   {
     name: 'Scout',
@@ -80,7 +81,10 @@ export const featured: FeaturedProduct[] = [
       'Simplify browser automation: one Go binary gives you a CLI, an MCP server for your agents and a Go library, with actions you can verify.',
     maturity: 'Stable · v1',
     example: { command: 'scout observe https://example.com', result: 'A structured snapshot of the page.' },
-    next: { label: 'Install Scout from GitHub', href: gh('scout') },
+    next: { label: 'Get started in the Scout docs', href: 'https://klarlabs-studio.github.io/scout/' },
+    overview: '/products/scout/',
+    logo: '/logos/scout.webp',
+    accent: '#3B82F6',
   },
 ];
 
@@ -117,7 +121,7 @@ export const journey: JourneyStage[] = [
     title: 'Build and automate',
     summary: 'Give agents dependable tools: a browser, MCP servers and a runtime.',
     products: [
-      { name: 'Scout', outcome: 'Browser automation from one Go binary.', maturity: 'Stable · v1', href: gh('scout') },
+      { name: 'Scout', outcome: 'Browser automation from one Go binary.', maturity: 'Stable · v1', href: '/products/scout/' },
       { name: 'MCP Go', outcome: 'A Go framework for building MCP servers.', maturity: 'Stable · v1', href: gh('mcp-go') },
       { name: 'MCP Rust', outcome: 'A Rust port of MCP Go; not yet at full feature parity.', maturity: 'Early · v0.2', href: gh('mcp-rs') },
       { name: 'Agent Go', outcome: 'A state-driven agent runtime with budgets and approvals.', maturity: 'Pre-1.0', href: gh('agent-go') },
@@ -128,7 +132,7 @@ export const journey: JourneyStage[] = [
     title: 'Verify and secure',
     summary: 'Know a change is safe before it ships.',
     products: [
-      { name: 'Vee', outcome: 'Local review of code changes with a deterministic gate.', maturity: 'Early · v0.1', href: gh('vee') },
+      { name: 'Vee', outcome: 'Local review of code changes with a deterministic gate.', maturity: 'Early · v0.1', href: '/products/vee/' },
       { name: 'Nox', outcome: 'Security scanning that understands AI applications.', maturity: 'Stable · v1', href: 'https://nox-hq.dev' },
       { name: 'Warden', outcome: 'Commit and push gates with signed provenance.', maturity: 'Pre-1.0', href: gh('warden') },
     ],
@@ -136,9 +140,10 @@ export const journey: JourneyStage[] = [
   {
     id: 'operate',
     title: 'Manage and operate',
-    summary: 'Keep AI spending, rollouts and signals under control.',
+    summary: 'Keep AI spending, rollouts, incidents and signals under control.',
     products: [
       { name: 'TokenOps', outcome: 'What is left on every AI plan, and limits agents respect.', maturity: 'Pre-1.0', href: '/products/tokenops/' },
+      { name: 'Vorhut', outcome: 'Incident prediction and remediation behind operator approval.', maturity: 'Design-partner pilot', href: '/products/vorhut/' },
       { name: 'RollOps', outcome: 'Rollout orchestration with agents as first-class operators.', maturity: 'Dogfooded · pre-1.0', href: gh('rollops') },
       { name: 'Chronos', outcome: 'Time-series pattern detection as structured signals.', maturity: 'Pre-1.0', href: gh('chronos') },
     ],
@@ -162,9 +167,7 @@ export const ventures: StudioEntry[] = [
 ];
 
 /** Labs: experiments and research, not promises of production readiness. */
-// TODO(owner): confirm Vorhut belongs in Labs rather than the developer journey.
 export const labs: StudioEntry[] = [
-  { name: 'Vorhut', tagline: 'Incident prediction and governed remediation.', maturity: 'Beta', href: '/products/vorhut/' },
   { name: 'DevAtlas', tagline: 'One place that knows every service you run.', maturity: 'In development', href: '/products/devatlas/' },
   { name: 'Nexa', tagline: 'A personal finance operating system.', maturity: 'In development', href: '/products/nexa/' },
   { name: 'Lexora', tagline: 'Regulation, operationalized.', maturity: 'In development', href: '/products/lexora/' },
