@@ -243,6 +243,8 @@ test('the Impressum and the privacy policy cover the contact form', () => {
   assert.ok(!/data-owner-todo/.test(impressum), 'the Impressum has no open owner fields');
 
   const privacy = page('privacy');
+  assert.ok(!/data-owner-todo/.test(privacy), 'the privacy policy has no open owner fields');
+  assert.ok(text(privacy).includes('Effective date 6 December 2026'), 'the privacy policy states its effective date');
   assert.match(privacy, /<h2\b[^>]*id="contact-form"/, 'the privacy policy has a contact form section');
   const body = text(privacy);
   for (const statement of [

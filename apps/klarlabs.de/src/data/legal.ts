@@ -68,8 +68,8 @@ export const hosting = {
   emailProvider: field('Email provider that receives mail sent to the contact address: name and country', true, 'Hetzner Online GmbH, Germany'),
 };
 
-/** The date the privacy policy takes effect. */
-export const privacyEffectiveDate = field('Effective date of this privacy policy');
+/** The date the privacy policy takes effect. Owner: the deploy date of the contact form. */
+export const privacyEffectiveDate = field('Effective date of this privacy policy', true, '6 December 2026');
 
 const all: OwnerField[] = [...Object.values(operator), ...Object.values(hosting), privacyEffectiveDate];
 
