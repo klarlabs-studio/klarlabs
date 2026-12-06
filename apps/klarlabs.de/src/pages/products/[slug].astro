@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import LegalLinks from '../../components/LegalLinks.astro';
 import { products, type Product } from '../../data/products';
 
 export function getStaticPaths() {
@@ -15,7 +16,7 @@ interface Props {
 
 const { product } = Astro.props;
 const STATUS_LABEL = { live: 'Live', beta: 'Public Beta', 'coming-soon': 'Coming Soon' } as const;
-const statusLabel = STATUS_LABEL[product.status];
+const statusLabel = product.statusLabel ?? STATUS_LABEL[product.status];
 const statusVariant = product.status === 'coming-soon' ? 'neutral' : 'accent';
 ---
 
@@ -24,19 +25,21 @@ const statusVariant = product.status === 'coming-soon' ? 'neutral' : 'accent';
   description={product.description}
   theme={product.theme}
 >
-  <div class="product-page" style={`--product-accent: ${product.accent}`}>
+  <div class="product-page" style={product.accent ? `--product-accent: ${product.accent}` : undefined}>
     <kl-nav>
       <a class="wordmark" slot="brand" href="/">klar&hairsp;<em>labs</em></a>
       <a href="/#products">Products</a>
       <a href="/#oss">Open Source</a>
+      <a href="/writing/">Writing</a>
       <a href="/#studio">Studio</a>
       <kl-klarlabs-badge slot="cta" href="/"></kl-klarlabs-badge>
       <a slot="drawer" href="/#products">Products</a>
       <a slot="drawer" href="/#oss">Open Source</a>
+      <a slot="drawer" href="/writing/">Writing</a>
       <a slot="drawer" href="/#studio">Studio</a>
     </kl-nav>
 
-    <kl-hero animated style="--kl-hero-accent: var(--product-accent)">
+    <kl-hero animated style="--kl-hero-accent: var(--product-accent, var(--kl-accent))">
       <span slot="eyebrow">A Klarlabs Product</span>
       <h1 slot="title">{product.name}</h1>
       <p slot="subtitle">{product.tagline}</p>
@@ -91,7 +94,7 @@ const statusVariant = product.status === 'coming-soon' ? 'neutral' : 'accent';
               {product.features.map((f) => (
                 <kl-feature-card
                   heading={f.heading}
-                  style="--kl-feature-accent: var(--product-accent)"
+                  style="--kl-feature-accent: var(--product-accent, var(--kl-accent))"
                 >
                   {f.body}
                 </kl-feature-card>
@@ -114,6 +117,7 @@ const statusVariant = product.status === 'coming-soon' ? 'neutral' : 'accent';
 
     <footer>
       <kl-klarlabs-badge href="/"></kl-klarlabs-badge>
+      <LegalLinks />
       <span class="footer-place">Munich, Germany · © 2026 Klarlabs</span>
     </footer>
   </div>
@@ -140,7 +144,7 @@ const statusVariant = product.status === 'coming-soon' ? 'neutral' : 'accent';
     inline-size: clamp(112px, 18vw, 160px);
     block-size: auto;
     margin-inline: auto;
-    filter: drop-shadow(0 0 32px color-mix(in srgb, var(--product-accent) 35%, transparent));
+    filter: drop-shadow(0 0 32px color-mix(in srgb, var(--product-accent, var(--kl-accent)) 35%, transparent));
   }
 
   .hero-actions {

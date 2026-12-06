@@ -45,3 +45,41 @@ jobs:
           name: coverage
           path: packages/ui/coverage/
           retention-days: 7
+
+  # The klarlabs.de contact-form mail service. The shared js-ci does not
+  # build Go, so its checks and its image live here.
+  contact-service:
+    name: Contact service (Go)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/klarlabs-site-contact
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/klarlabs-site-contact/go.mod
+          # Standard library only: no go.sum, nothing to cache.
+          cache: false
+
+      - name: Format
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test -race -count=1 ./...
+
+      - name: Build image
+        run: docker build -t klarlabs-site-contact:ci .
+
+      - name: Image refuses to start without its SMTP Secret
+        run: |
+          if docker run --rm klarlabs-site-contact:ci > out.log 2>&1; then
+            echo "started without configuration"; cat out.log; exit 1
+          fi
+          cat out.log
+          grep -q 'SMTP_PASSWORD is not set' out.log

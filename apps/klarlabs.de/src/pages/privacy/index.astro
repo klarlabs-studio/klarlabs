@@ -1,0 +1,105 @@
+---
+import LegalPage from '../../layouts/LegalPage.astro';
+import OwnerValue from '../../components/OwnerValue.astro';
+import { operator, hosting, privacyEffectiveDate } from '../../data/legal';
+---
+
+<LegalPage title="Privacy policy" description="How klarlabs.de processes personal data (Datenschutzerklärung).">
+  <p>
+    This page explains what personal data is processed when you visit klarlabs.de or write to us, and
+    what rights you have under the General Data Protection Regulation (GDPR).
+  </p>
+
+  <h2>Who is responsible</h2>
+  <address>
+    <OwnerValue field={operator.name} /><br />
+    <OwnerValue field={operator.street} /><br />
+    <OwnerValue field={operator.postalCodeCity} /><br />
+    <OwnerValue field={operator.country} /><br />
+    Email:{' '}
+    {
+      operator.email.value ? (
+        <a href={`mailto:${operator.email.value}`}>{operator.email.value}</a>
+      ) : (
+        <OwnerValue field={operator.email} />
+      )
+    }
+  </address>
+
+  <h2>Visiting this website</h2>
+  <p>
+    To deliver a page, the web server necessarily processes data about each request: your IP
+    address, the date and time, the page requested, the response status, the referring page and your
+    browser's user agent. This is needed to operate the site and keep it secure, based on our
+    legitimate interest in doing so (Art. 6 (1) (f) GDPR). Your full IP address is used only to answer
+    the request; the access log keeps a shortened one.
+  </p>
+  <ul>
+    <li>Hosting provider: <OwnerValue field={hosting.provider} /></li>
+    <li>Server location: <OwnerValue field={hosting.location} /></li>
+    <li>Access logs: <OwnerValue field={hosting.logRetention} /></li>
+    <li>Data processing agreement: <OwnerValue field={hosting.processingAgreement} /></li>
+  </ul>
+
+  <h2>No cookies, analytics or tracking</h2>
+  <p>
+    This site sets no cookies and uses no analytics, tracking or advertising services. Fonts and all
+    other files are served from klarlabs.de itself, so a visit does not contact any third party.
+  </p>
+
+  <h2>Your theme preference</h2>
+  <p>
+    On pages with a light and dark switch, the theme you choose is saved in your browser's local
+    storage under the name <code>kl-theme</code>, so the page keeps it on your next visit. It is saved
+    only when you use the switch, it never leaves your device, and you can remove it at any time by
+    clearing this site's data in your browser.
+  </p>
+
+  <h2>When you write to us</h2>
+  <p>
+    If you email us, we process your address and what you write in order to answer you (Art. 6 (1) (b)
+    GDPR where it concerns a contract or a request before one, otherwise Art. 6 (1) (f) GDPR). We delete
+    it once it is no longer needed for that purpose, unless the law requires us to keep it.
+  </p>
+  <p>
+    Email provider: <OwnerValue field={hosting.emailProvider} />. It processes your email on our behalf under
+    the data processing agreement described above.
+  </p>
+
+  <h2 id="contact-form">Contact form</h2>
+  <p>
+    If you use the <a href="/contact/">contact form</a>, we process your name, your email address and
+    your message in order to answer you (Art. 6 (1) (b) GDPR where it concerns a contract or a request
+    before one, otherwise Art. 6 (1) (f) GDPR). The form sends your message to us as an email through
+    our email provider,{' '}<OwnerValue field={hosting.emailProvider} />, under the data processing agreement described above;
+    the website itself does not store it, and its logs record only whether a message was sent, never
+    its content or your address.
+  </p>
+  <p>
+    To prevent abuse, your IP address is held in the server's memory for up to one hour, to limit how
+    many messages can be sent from one address. It is not written to disk or logged, and it is
+    forgotten after that hour. We delete your message once it is no longer needed to answer you, unless
+    the law requires us to keep it.
+  </p>
+
+  <h2>Links to other sites</h2>
+  <p>
+    This site links to other sites, such as GitHub and the sites of individual products. Nothing is
+    sent to them until you follow a link; from then on, their own privacy policies apply.
+  </p>
+
+  <h2>Your rights</h2>
+  <p>You have the right to:</p>
+  <ul>
+    <li>access the personal data we hold about you (Art. 15 GDPR);</li>
+    <li>have it corrected (Art. 16 GDPR) or erased (Art. 17 GDPR);</li>
+    <li>restrict its processing (Art. 18 GDPR);</li>
+    <li>receive it in a portable format (Art. 20 GDPR);</li>
+    <li>object to processing based on legitimate interests (Art. 21 GDPR);</li>
+    <li>lodge a complaint with a data protection supervisory authority (Art. 77 GDPR).</li>
+  </ul>
+  <p>To exercise these rights, email us at the address above.</p>
+
+  <h2>Effective date</h2>
+  <p><OwnerValue field={privacyEffectiveDate} /></p>
+</LegalPage>

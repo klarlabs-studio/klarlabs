@@ -81,6 +81,34 @@ spec:
                   readOnlyRootFilesystem: false
                 terminationMessagePath: /dev/termination-log
                 terminationMessagePolicy: File
+              - name: contact
+                image: ghcr.io/klarlabs-studio/klarlabs-site-contact:latest
+                imagePullPolicy: Always
+                envFrom:
+                - secretRef:
+                    name: klarlabs-site-contact-smtp
+                livenessProbe:
+                  exec:
+                    command: ["/klarlabs-site-contact", "-healthcheck"]
+                  initialDelaySeconds: 5
+                  periodSeconds: 30
+                  timeoutSeconds: 3
+                  failureThreshold: 3
+                resources:
+                  requests:
+                    cpu: 10m
+                    memory: 32Mi
+                  limits:
+                    cpu: 200m
+                    memory: 64Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                  capabilities:
+                    drop:
+                    - ALL
+                terminationMessagePath: /dev/termination-log
+                terminationMessagePolicy: File
               dnsPolicy: ClusterFirst
               imagePullSecrets:
               - name: ghcr-pull

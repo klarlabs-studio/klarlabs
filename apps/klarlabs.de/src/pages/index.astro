@@ -1,11 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
-import { productLines, productsIn, alsoFromStudio, ossGroups } from '../data/products';
+import FeaturedProduct from '../components/FeaturedProduct.astro';
+import JourneyStage from '../components/JourneyStage.astro';
+import OssDirectory from '../components/OssDirectory.astro';
+import { articles } from '../data/articles';
+import { featured, journey, ventures, labs, studio, productForRepo } from '../data/portfolio';
+
+const latest = [...articles].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 4);
+const fmt = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 ---
 
 <Base
-  title="Klarlabs — We build tools that make complex things clear."
-  description="Precision software from Munich. Developer infrastructure, AI agent tooling, consumer apps, and open source — built by Klarlabs."
+  title="Klarlabs — Ship AI-built software with confidence."
+  description="Independent developer tools to secure code, verify changes and keep AI spending under control. An independent software studio from Munich."
   theme="dark"
   themeToggle
 >
@@ -13,120 +21,173 @@ import { productLines, productsIn, alsoFromStudio, ossGroups } from '../data/pro
     <a class="wordmark" slot="brand" href="/">klar&hairsp;<em>labs</em></a>
     <a href="/#products">Products</a>
     <a href="/#oss">Open Source</a>
-    <a href="/#studio">Studio</a>
     <a href="/writing/">Writing</a>
+    <a href="/#studio">Studio</a>
     <span slot="cta" class="nav-actions">
-      <kl-button size="sm" variant="secondary" href="https://github.com/klarlabs-studio" target="_blank">
+      <kl-button size="sm" variant="secondary" href={studio.github} target="_blank">
         GitHub
       </kl-button>
       <kl-theme-toggle></kl-theme-toggle>
     </span>
     <a slot="drawer" href="/#products">Products</a>
     <a slot="drawer" href="/#oss">Open Source</a>
-    <a slot="drawer" href="/#studio">Studio</a>
     <a slot="drawer" href="/writing/">Writing</a>
+    <a slot="drawer" href="/#studio">Studio</a>
   </kl-nav>
 
   <kl-hero animated>
-    <span slot="eyebrow">Klarlabs · Munich</span>
-    <h1 slot="title">We build tools that make complex things <em class="accent">clear</em>.</h1>
-    <p slot="subtitle">Precision software for developers and AI systems. Engineered, not assembled.</p>
+    <span slot="eyebrow">Klarlabs · Independent software studio, Munich</span>
+    <h1 slot="title">Ship AI-built software with <em class="accent">confidence</em>.</h1>
+    <p slot="subtitle">
+      Independent developer tools to secure code, verify changes and keep AI spending under control.
+    </p>
     <span slot="actions" class="hero-actions">
-      <kl-button size="lg" href="/#products">View Products</kl-button>
-      <kl-button size="lg" variant="ghost" href="/#oss">Open Source</kl-button>
+      <kl-button size="lg" href="#products">Explore developer tools</kl-button>
+      <kl-button size="lg" variant="ghost" href="#evidence">See the engineering evidence</kl-button>
+      <noscript>
+        <a class="native-cta" href="#products">Explore developer tools</a>
+        <a class="native-cta" href="#evidence">See the engineering evidence</a>
+      </noscript>
     </span>
   </kl-hero>
 
   <main>
-    <section id="products">
-      <span class="section-label">01 Products</span>
-      <h2>Tools for building, running, and trusting AI systems.</h2>
-      {
-        productLines.map((line) => (
-          <div class="line">
-            <div class="line-head">
-              <h3 class="line-title">{line.title}</h3>
-              <p class="line-summary">{line.summary}</p>
-            </div>
-            <div class="grid">
-              {productsIn(line.id).map((p) => (
-                <kl-product-card
-                  name={p.name}
-                  description={p.description}
-                  href={`/products/${p.slug}/`}
-                  logo-src={p.logo}
-                  status={p.status}
-                  style={`--kl-product-card-accent: ${p.accent}`}
-                />
-              ))}
-            </div>
-          </div>
-        ))
-      }
+    <section id="products" aria-labelledby="products-title">
+      <span class="section-label">01 Developer tools</span>
+      <h2 id="products-title">Four tools to start with.</h2>
+      <div class="grid">
+        {featured.map((product) => <FeaturedProduct product={product} />)}
+      </div>
     </section>
 
     <kl-divider></kl-divider>
 
-    <section id="oss">
-      <span class="section-label">02 Open Source</span>
-      <h2>The infrastructure behind everything we build.</h2>
-      {
-        ossGroups.map((group) => (
-          <div class="oss-group">
-            <h3 class="oss-group-title">{group.title}</h3>
-            <div class="oss-list">
-              {group.libraries.map((lib) => (
-                <kl-oss-card
-                  name={lib.name}
-                  description={lib.description}
-                  repo-href={lib.repoHref}
-                  docs-href={lib.docsHref}
-                  docs-label={lib.docsLabel}
-                />
-              ))}
-            </div>
-          </div>
-        ))
-      }
+    <section id="journey" aria-labelledby="journey-title">
+      <span class="section-label">02 Developer journey</span>
+      <h2 id="journey-title">Find a tool by the job in front of you.</h2>
+      <p class="lead">Every tool works on its own. Use the ones that fit; none requires another.</p>
+      <div class="journey">
+        {journey.map((stage, index) => <JourneyStage stage={stage} index={index} />)}
+      </div>
     </section>
 
     <kl-divider></kl-divider>
 
-    <section id="also">
-      <span class="section-label">03 Also from the studio</span>
-      <ul class="also-list">
+    <section id="evidence" aria-labelledby="evidence-title">
+      <span class="section-label">03 Evidence &amp; writing</span>
+      <h2 id="evidence-title">What we measured, with the numbers.</h2>
+      <p class="lead">
+        Engineering notes from building and running our own tools — including the results that surprised us.
+      </p>
+      <ul class="posts">
         {
-          alsoFromStudio.map((p) => (
-            <li>
-              <a href={`/products/${p.slug}/`}>
-                <span class="also-name">{p.name}</span>
-                <span class="also-tagline">{p.tagline}</span>
-                {p.status === 'coming-soon' && <span class="also-status">Coming soon</span>}
-              </a>
-            </li>
-          ))
+          latest.map((a) => {
+            const product = productForRepo(a.cta?.href);
+            return (
+              <li class="post">
+                <span class="post-meta">
+                  {fmt(a.date)} · {a.readingMinutes} min
+                </span>
+                <h3 class="post-title">
+                  <a href={`/writing/${a.slug}/`}>{a.title}</a>
+                </h3>
+                <p class="post-dek">{a.dek}</p>
+                {product && (
+                  <span class="post-product">
+                    About <a href={product.href}>{product.name}</a>
+                  </span>
+                )}
+              </li>
+            );
+          })
         }
       </ul>
+      <a class="more" href="/writing/">All writing <span aria-hidden="true">→</span></a>
     </section>
 
     <kl-divider></kl-divider>
 
-    <section id="studio">
-      <span class="section-label">04 Studio</span>
+    <section id="oss" aria-labelledby="oss-title">
+      <span class="section-label">04 Open source</span>
+      <h2 id="oss-title">Libraries you can adopt independently.</h2>
+      <OssDirectory />
+    </section>
+
+    <kl-divider></kl-divider>
+
+    <section id="ventures" class="ventures" aria-labelledby="ventures-title">
+      <span class="section-label">05 Also from the studio</span>
+      <h2 id="ventures-title">Ventures and Labs, outside the developer tools.</h2>
+      <div class="ventures-columns">
+        <div>
+          <h3 class="ventures-heading">Studio ventures</h3>
+          <p class="ventures-note">Products for other audiences, each with its own home.</p>
+          <ul class="also-list">
+            {
+              ventures.map((v) => (
+                <li>
+                  <a href={v.href}>{v.name}</a>
+                  <span class="also-tagline">{v.tagline}</span>
+                  <span class="also-status">{v.maturity}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <h3 class="ventures-heading">Labs</h3>
+          <p class="ventures-note">Experiments and research. Not production-ready, and not a promise of availability.</p>
+          <ul class="also-list">
+            {
+              labs.map((l) => (
+                <li>
+                  <a href={l.href}>{l.name}</a>
+                  <span class="also-tagline">{l.tagline}</span>
+                  <span class="also-status">{l.maturity}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <kl-divider></kl-divider>
+
+    <section id="studio" aria-labelledby="studio-title">
+      <span class="section-label">06 Studio</span>
+      <h2 id="studio-title">We build tools that make complex things clear.</h2>
       <p class="studio-copy">
         Klarlabs is an independent software studio in Munich. One engineer, strong opinions,
         production standards. We design for the long run: typed contracts, evidence over
         promises, and tools that explain themselves. Smart. Präzise. Wertig. Verlässlich.
       </p>
+      <ul class="contact">
+        {studio.contactEmail && (
+          <li>
+            Contact: <a href={`mailto:${studio.contactEmail}`}>{studio.contactEmail}</a> or the{' '}
+            <a href="/contact/">contact form</a>
+          </li>
+        )}
+        <li>
+          Support for the open-source tools: the issue tracker of each repository on{' '}
+          <a href={studio.github}>GitHub</a>.
+        </li>
+        <li>
+          Founder: <a href={studio.founder.href}>{studio.founder.label}</a>
+        </li>
+      </ul>
     </section>
   </main>
 
   <footer>
     <span class="footer-brand">klar&hairsp;<em>labs</em></span>
     <nav aria-label="Footer">
-      <a href="https://felixgeelhaar.de" target="_blank" rel="noopener noreferrer">felixgeelhaar.de</a>
-      <a href="https://github.com/klarlabs-studio" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="https://felixgeelhaar.de/blog" target="_blank" rel="noopener noreferrer">Writing</a>
+      <a href="/writing/">Writing</a>
+      <a href={studio.github}>GitHub</a>
+      <a href={studio.founder.href}>{studio.founder.label}</a>
+      {studio.legal.map((l) => <a href={l.href}>{l.label}</a>)}
+      <a href={`mailto:${studio.contactEmail}`}>Contact</a>
     </nav>
     <span class="footer-place">Munich, Germany</span>
     <span class="footer-copyright">© 2026 Klarlabs</span>
@@ -207,20 +268,119 @@ import { productLines, productsIn, alsoFromStudio, ossGroups } from '../data/pro
     gap: var(--kl-space-6);
   }
 
-  .line {
+  .lead {
+    margin: 0;
+    margin-block-start: calc(-1 * var(--kl-space-3));
+    max-inline-size: var(--kl-content-md);
+    font-family: var(--kl-font-sans);
+    font-size: var(--kl-text-sm);
+    line-height: var(--kl-leading-relaxed);
+    color: var(--kl-ink-tertiary);
+  }
+
+  .native-cta {
+    font-family: var(--kl-font-sans);
+    font-weight: var(--kl-weight-medium);
+    color: var(--kl-accent);
+  }
+
+  .journey {
     display: grid;
-    gap: var(--kl-space-4);
-    margin-block-start: var(--kl-space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: var(--kl-space-8) var(--kl-space-6);
   }
 
-  .line-head {
+  .posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: var(--kl-space-6);
+  }
+
+  .post {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--kl-space-2) var(--kl-space-4);
+    flex-direction: column;
+    gap: var(--kl-space-2);
+    padding-block-end: var(--kl-space-4);
+    border-block-end: 1px solid var(--kl-border);
+    font-family: var(--kl-font-sans);
   }
 
-  .line-title {
+  .post-meta,
+  .post-product {
+    font-size: var(--kl-text-xs);
+    color: var(--kl-ink-tertiary);
+  }
+
+  .post-title {
+    margin: 0;
+    font-size: var(--kl-text-base);
+    font-weight: var(--kl-weight-semibold);
+  }
+
+  .post-title a {
+    color: var(--kl-ink);
+    text-decoration: none;
+  }
+
+  .post-title a:hover {
+    color: var(--kl-accent);
+  }
+
+  .post-dek {
+    flex: 1;
+    margin: 0;
+    font-size: var(--kl-text-sm);
+    line-height: var(--kl-leading-snug);
+    color: var(--kl-ink-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .post-product a,
+  .more,
+  .contact a {
+    color: var(--kl-accent);
+    text-decoration: none;
+  }
+
+  .post-product a:hover,
+  .more:hover,
+  .contact a:hover {
+    text-decoration: underline;
+  }
+
+  .more {
+    justify-self: start;
+    font-family: var(--kl-font-sans);
+    font-size: var(--kl-text-sm);
+    font-weight: var(--kl-weight-medium);
+  }
+
+  /* Ventures and Labs sit apart from the developer journey: a quieter panel. */
+  .ventures {
+    padding: var(--kl-space-8) clamp(var(--kl-space-4), 3vw, var(--kl-space-8));
+    background: var(--kl-surface-subtle);
+    border: 1px dashed var(--kl-border-strong);
+    border-radius: var(--kl-radius-xl);
+  }
+
+  .ventures h2 {
+    font-size: var(--kl-text-base);
+    color: var(--kl-ink-secondary);
+  }
+
+  .ventures-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: var(--kl-space-8);
+  }
+
+  .ventures-heading {
     margin: 0;
     font-family: var(--kl-font-sans);
     font-size: var(--kl-text-sm);
@@ -230,8 +390,41 @@ import { productLines, productsIn, alsoFromStudio, ossGroups } from '../data/pro
     color: var(--kl-ink-secondary);
   }
 
-  .line-summary {
+  .ventures-note {
+    margin: var(--kl-space-1) 0 var(--kl-space-3);
+    font-family: var(--kl-font-sans);
+    font-size: var(--kl-text-sm);
+    color: var(--kl-ink-tertiary);
+  }
+
+  .also-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--kl-space-1) var(--kl-space-2);
+    padding-block: var(--kl-space-2);
+    border-block-end: 1px solid var(--kl-border);
+    font-family: var(--kl-font-sans);
+  }
+
+  .also-list a {
+    font-size: var(--kl-text-sm);
+    font-weight: var(--kl-weight-semibold);
+    color: var(--kl-ink);
+    text-decoration: none;
+  }
+
+  .also-list a:hover {
+    color: var(--kl-accent);
+    text-decoration: underline;
+  }
+
+  .contact {
+    list-style: none;
     margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--kl-space-2);
     font-family: var(--kl-font-sans);
     font-size: var(--kl-text-sm);
     color: var(--kl-ink-tertiary);
@@ -246,23 +439,6 @@ import { productLines, productsIn, alsoFromStudio, ossGroups } from '../data/pro
     gap: var(--kl-space-2) var(--kl-space-6);
   }
 
-  .also-list a {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--kl-space-1) var(--kl-space-2);
-    padding-block: var(--kl-space-2);
-    border-block-end: 1px solid var(--kl-border);
-    font-family: var(--kl-font-sans);
-    text-decoration: none;
-  }
-
-  .also-name {
-    font-size: var(--kl-text-sm);
-    font-weight: var(--kl-weight-semibold);
-    color: var(--kl-ink);
-  }
-
   .also-tagline {
     font-size: var(--kl-text-sm);
     color: var(--kl-ink-tertiary);
@@ -273,31 +449,6 @@ import { productLines, productsIn, alsoFromStudio, ossGroups } from '../data/pro
     color: var(--kl-ink-tertiary);
     text-transform: uppercase;
     letter-spacing: var(--kl-tracking-caps);
-  }
-
-  .also-list a:hover .also-name {
-    color: var(--kl-accent);
-  }
-
-  .oss-group {
-    display: grid;
-    gap: var(--kl-space-3);
-    margin-block-start: var(--kl-space-5);
-  }
-
-  .oss-group-title {
-    margin: 0;
-    font-family: var(--kl-font-sans);
-    font-size: var(--kl-text-sm);
-    font-weight: var(--kl-weight-medium);
-    text-transform: uppercase;
-    letter-spacing: var(--kl-tracking-caps);
-    color: var(--kl-ink-secondary);
-  }
-
-  .oss-list {
-    display: grid;
-    gap: var(--kl-space-2);
   }
 
   .studio-copy {
@@ -333,7 +484,8 @@ import { productLines, productsIn, alsoFromStudio, ossGroups } from '../data/pro
 
   footer nav {
     display: flex;
-    gap: var(--kl-space-6);
+    flex-wrap: wrap;
+    gap: var(--kl-space-2) var(--kl-space-6);
   }
 
   footer nav a {

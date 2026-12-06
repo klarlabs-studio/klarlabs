@@ -2,13 +2,14 @@
   "name": "@klarlabs/site",
   "version": "0.1.0",
   "private": true,
-  "description": "klarlabs.de \u2014 studio landing page",
+  "description": "klarlabs.de — studio landing page",
   "type": "module",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "lint": "astro check"
+    "lint": "astro check",
+    "test": "pnpm --filter @klarlabs-studio/ui build && astro build && node --test test/*.test.mjs"
   },
   "dependencies": {
     "astro": "^7.2.8",

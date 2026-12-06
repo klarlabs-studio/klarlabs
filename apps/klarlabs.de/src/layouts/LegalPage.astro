@@ -1,0 +1,124 @@
+---
+import Base from './Base.astro';
+import LegalLinks from '../components/LegalLinks.astro';
+import { warnMissingOwnerFields } from '../data/legal';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+warnMissingOwnerFields();
+---
+
+<Base title={`${title} — Klarlabs`} description={description} theme="dark" themeToggle>
+  <kl-nav>
+    <a class="wordmark" slot="brand" href="/">klar&hairsp;<em>labs</em></a>
+    <a href="/#products">Products</a>
+    <a href="/#oss">Open Source</a>
+    <a href="/writing/">Writing</a>
+    <a href="/#studio">Studio</a>
+    <span slot="cta" class="nav-actions">
+      <kl-theme-toggle></kl-theme-toggle>
+    </span>
+    <a slot="drawer" href="/#products">Products</a>
+    <a slot="drawer" href="/#oss">Open Source</a>
+    <a slot="drawer" href="/writing/">Writing</a>
+    <a slot="drawer" href="/#studio">Studio</a>
+  </kl-nav>
+
+  <main class="legal-page">
+    <h1>{title}</h1>
+    <slot />
+  </main>
+
+  <footer>
+    <kl-klarlabs-badge href="/"></kl-klarlabs-badge>
+    <LegalLinks />
+    <span class="footer-place">Munich, Germany · © 2026 Klarlabs</span>
+  </footer>
+</Base>
+
+<style>
+  .wordmark {
+    font-family: var(--kl-font-sans);
+    font-size: var(--kl-text-md);
+    font-weight: var(--kl-weight-normal);
+    letter-spacing: var(--kl-tracking-tight);
+    color: var(--kl-ink);
+    text-decoration: none;
+  }
+
+  .wordmark em {
+    color: var(--kl-accent);
+    font-weight: var(--kl-weight-semibold);
+    font-style: normal;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--kl-space-3);
+  }
+
+  .legal-page {
+    max-inline-size: var(--kl-content-md);
+    margin-inline: auto;
+    padding-block: var(--kl-space-16);
+    padding-inline: clamp(var(--kl-space-4), 4vw, var(--kl-space-12));
+    font-family: var(--kl-font-sans);
+    font-size: var(--kl-text-base);
+    line-height: var(--kl-leading-relaxed);
+    color: var(--kl-ink-secondary);
+  }
+
+  .legal-page :global(h1) {
+    margin: 0 0 var(--kl-space-8);
+    font-size: var(--kl-text-xl);
+    font-weight: var(--kl-weight-semibold);
+    letter-spacing: var(--kl-tracking-tight);
+    color: var(--kl-ink);
+  }
+
+  .legal-page :global(h2) {
+    margin: var(--kl-space-10) 0 var(--kl-space-3);
+    font-size: var(--kl-text-md);
+    font-weight: var(--kl-weight-semibold);
+    color: var(--kl-ink);
+  }
+
+  .legal-page :global(h3) {
+    margin: var(--kl-space-6) 0 var(--kl-space-2);
+    font-size: var(--kl-text-base);
+    font-weight: var(--kl-weight-semibold);
+    color: var(--kl-ink);
+  }
+
+  .legal-page :global(p),
+  .legal-page :global(ul),
+  .legal-page :global(address) {
+    margin: 0 0 var(--kl-space-4);
+    font-style: normal;
+  }
+
+  .legal-page :global(a) {
+    color: var(--kl-accent);
+  }
+
+  footer {
+    border-block-start: 1px solid var(--kl-border);
+    padding: var(--kl-space-8) clamp(var(--kl-space-4), 4vw, var(--kl-space-12));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kl-space-4);
+  }
+
+  .footer-place {
+    font-family: var(--kl-font-sans);
+    font-size: var(--kl-text-sm);
+    color: var(--kl-ink-tertiary);
+  }
+</style>

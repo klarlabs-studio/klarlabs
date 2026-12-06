@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import LegalLinks from '../../components/LegalLinks.astro';
 import { articles, type Article } from '../../data/articles';
 import compositionSvg from '../../charts/composition.svg?raw';
 import readsSvg from '../../charts/reads.svg?raw';
@@ -59,10 +60,12 @@ const dateLabel = new Date(article.date).toLocaleDateString('en-US', {
       <a href="/#products">Products</a>
       <a href="/#oss">Open Source</a>
       <a href="/writing/">Writing</a>
+      <a href="/#studio">Studio</a>
       <kl-klarlabs-badge slot="cta" href="/"></kl-klarlabs-badge>
       <a slot="drawer" href="/#products">Products</a>
       <a slot="drawer" href="/#oss">Open Source</a>
       <a slot="drawer" href="/writing/">Writing</a>
+      <a slot="drawer" href="/#studio">Studio</a>
     </kl-nav>
 
     <kl-hero animated style="--kl-hero-accent: var(--article-accent)">
@@ -155,6 +158,7 @@ const dateLabel = new Date(article.date).toLocaleDateString('en-US', {
 
     <footer>
       <kl-klarlabs-badge href="/"></kl-klarlabs-badge>
+      <LegalLinks />
       <span class="footer-place">Munich, Germany · © 2026 Klarlabs</span>
     </footer>
   </div>

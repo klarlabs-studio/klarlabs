@@ -24,13 +24,14 @@ const { title, description, theme = 'dark', themeToggle = false } = Astro.props;
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={Astro.url} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
-      rel="stylesheet"
-    />
+    {/* Fonts are served from this site, so a visit contacts no third party. */}
+    <link rel="preload" href="/fonts/dm-sans-normal-latin-9eb71af0.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
     <title>{title}</title>
+    {/* Marks a scripted page, so only a page that will upgrade its custom
+        elements hides them while they load. Without JavaScript nothing is
+        hidden and the light-DOM content stays readable and navigable. */}
+    <script is:inline>document.documentElement.classList.add('js');</script>
     {
       themeToggle && (
         <script is:inline>
@@ -68,8 +69,35 @@ const { title, description, theme = 'dark', themeToggle = false } = Astro.props;
     transition: background var(--kl-duration-normal) var(--kl-ease-default);
   }
 
-  /* Avoid layout shift before custom elements upgrade */
-  :not(:defined) {
+  /* Text for assistive technology only, e.g. to disambiguate repeated link labels. */
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Avoid layout shift before custom elements upgrade — scripted pages only. */
+  .js :not(:defined) {
     visibility: hidden;
+  }
+
+  /* Without JavaScript the nav never upgrades: show its links once, not twice. */
+  kl-nav:not(:defined) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kl-space-4);
+    padding: var(--kl-space-4);
+  }
+
+  kl-nav:not(:defined) [slot='drawer'],
+  kl-theme-toggle:not(:defined) {
+    display: none;
   }
 </style>

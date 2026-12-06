@@ -13,8 +13,11 @@ export interface Product {
   tagline: string;
   description: string;
   theme: ProductTheme;
-  accent: string;
+  /** Product brand accent; the Klarlabs accent when the product has none. */
+  accent?: string;
   status: ProductStatus;
+  /** Maturity in the product's own words, shown instead of the generic status label. */
+  statusLabel?: string;
   problem: string;
   solution: string;
   features: ProductFeature[];
@@ -44,6 +47,8 @@ export const products: Product[] = [
     theme: 'dark',
     accent: '#6366F1',
     status: 'beta',
+    // Vorhut README, "Status": pre-revenue, design-partner pilot.
+    statusLabel: 'Design-partner pilot',
     problem:
       'Operations teams react. Telemetry piles up in dashboards, anomalies surface as outages, and remediation is a 3 a.m. runbook under pressure.',
     solution:
@@ -212,6 +217,55 @@ export const products: Product[] = [
     ctaLabel: 'Open Nox',
   },
   {
+    slug: 'vee',
+    line: 'secure',
+    name: 'Vee',
+    tagline: 'Verify code changes before you ship them.',
+    description:
+      'Local-first review of code changes with the reviewers you configure, and a deterministic quality gate that decides. Open source, MIT.',
+    theme: 'dark',
+    status: 'beta',
+    // v0.1.0 is published; before 1.0, minor versions may change configuration and output contracts (CHANGELOG).
+    statusLabel: 'Early · v0.1',
+    problem:
+      'Coding agents produce changes faster than anyone reads them. A review that is only a model’s opinion leaves no record of what was checked, against which version of the code, or why the change was allowed to ship.',
+    solution:
+      'Vee captures a change as a content-addressed snapshot, runs the reviewers you configure — a coding-agent CLI you already use, such as Codex or Claude Code, or an OpenAI-compatible API — and evaluates a local, deterministic policy that decides whether the change passes. Reviews, findings and gate decisions are stored in the repository under .vee/, so every decision can be checked against the exact change it was made for. Vee is a Rust CLI with an MCP server for coding agents and an optional local UI. Open source, MIT.',
+    features: [
+      { heading: 'A gate, not an opinion', body: 'The policy runs locally and deterministically, and the exit code follows it: 0 pass, 1 block, 2 incomplete. When a reviewer could not see part of a change, the review says so instead of passing it.' },
+      { heading: 'Reviews where you work', body: 'An optional pre-push hook stops a push the gate blocks, the Claude Code and Codex plugin reviews an agent’s changes before it finishes its turn, and vee init --ci github reviews every pull request on your own runner.' },
+      { heading: 'Fixes that have to prove themselves', body: 'vee steward fixes what keeps a branch from passing its gate, one problem at a time. A fix is kept only when a new review finds nothing new that blocks and no verification that passed breaks.' },
+      { heading: 'Evidence other tools can check', body: 'Export a gate decision as an in-toto attestation for supply-chain tools, and findings as SARIF 2.1.0 for code scanning.' },
+    ],
+    ctaHref: 'https://github.com/klarlabs-studio/vee',
+    ctaLabel: 'Install Vee from GitHub',
+  },
+  {
+    slug: 'scout',
+    logo: '/logos/scout.webp',
+    name: 'Scout',
+    tagline: 'Browser automation from one Go binary.',
+    description:
+      'A CLI, an MCP server for your agents and a Go library on one engine, with browser actions you can verify. Open source, MIT.',
+    theme: 'dark',
+    // The blue of Scout's own logo.
+    accent: '#3B82F6',
+    status: 'live',
+    statusLabel: 'Stable · v1',
+    problem:
+      'An agent or a Go service that works through a web page needs to know whether an action took effect. When a response is lost after a change may already have been committed, a blind retry can do the work twice.',
+    solution:
+      'Scout is a local-first browser execution engine. One statically linked scout binary gives you a CLI, an MCP server that gives any MCP-aware agent a browser, a chat UI and a Go library, all on the same engine. An action can carry a postcondition, such as expected text or a URL, and Scout reports whether it was verified. Core browser actions need no inference provider; a local run uses the Chrome or Chromium you already have installed. Open source, MIT.',
+    features: [
+      { heading: 'Actions you can verify', body: 'Pass expected text, a URL or a field value, and Scout reports whether the page reached it. A failed postcondition exits nonzero, with a JSON error for shell automation.' },
+      { heading: 'One engine, four access points', body: 'A CLI for one-off reads and actions, an MCP server for agents, a Go library with middleware composition, and a conversational chat UI.' },
+      { heading: 'Uncertainty kept, not replayed', body: 'With a durable task store, an interrupted browser mutation is recorded as uncertain instead of being run again. Your service checks its own state and records the resolution.' },
+      { heading: 'Outputs sized for agents', body: 'Page observations and extractions are bounded and paged, so an agent reads what it needs rather than the whole page.' },
+    ],
+    ctaHref: 'https://klarlabs-studio.github.io/scout/',
+    ctaLabel: 'Read the Scout docs',
+  },
+  {
     slug: 'nox-intelligence',
     line: 'secure',
     logo: '/logos/nox.webp',
@@ -331,8 +385,11 @@ export const productsIn = (line: ProductLine): Product[] => products.filter((p) 
 /** Studio work outside the AI-infrastructure family. */
 export const alsoFromStudio: Product[] = products.filter((p) => !p.line);
 
+export type OssLanguage = 'Go' | 'TypeScript' | 'Rust';
+
 export interface OssLibrary {
   name: string;
+  language: OssLanguage;
   description: string;
   repoHref: string;
   docsHref?: string;
@@ -359,29 +416,30 @@ export const ossGroups: OssGroup[] = [
   {
     title: 'Agent infrastructure',
     libraries: [
-      { name: 'agent-go', description: 'State-driven AI agent runtime for Go.', repoHref: gh('agent-go'), docsHref: vdoc('agent'), docsLabel: 'pkg.go.dev' },
-      { name: 'axi-go', description: 'Safe, auditable execution kernel for AI agent tools.', repoHref: gh('axi-go'), docsHref: vdoc('axi'), docsLabel: 'pkg.go.dev' },
-      { name: 'mnemos', description: 'Self-hosted memory brain for AI agents: evidence-backed claims, contradiction detection, and a cognitive layer that consolidates, forgets, predicts, and learns from its own errors — gets better with use, no vendor cloud, no LLM required.', repoHref: gh('mnemos'), docsHref: vdoc('mnemos'), docsLabel: 'pkg.go.dev' },
-      { name: 'chronos', description: 'Time-series pattern detection for AI agents — trends, spikes, drops, anomalies as structured signals.', repoHref: 'https://github.com/felixgeelhaar/chronos', docsHref: 'https://pkg.go.dev/github.com/felixgeelhaar/chronos', docsLabel: 'pkg.go.dev' },
-      { name: 'mcp-go', description: 'Go framework for building MCP servers.', repoHref: gh('mcp-go'), docsHref: vdoc('mcp'), docsLabel: 'pkg.go.dev' },
-      { name: 'scout', description: 'Browser automation. One binary, no Node, no Python.', repoHref: gh('scout'), docsHref: vdoc('scout'), docsLabel: 'pkg.go.dev' },
-      { name: 'briefkasten', description: 'Any mailbox as an MCP server — list, fetch, send, search.', repoHref: gh('briefkasten'), docsHref: vdoc('briefkasten'), docsLabel: 'pkg.go.dev' },
+      { name: 'agent-go', language: 'Go', description: 'State-driven AI agent runtime for Go.', repoHref: gh('agent-go'), docsHref: vdoc('agent'), docsLabel: 'pkg.go.dev' },
+      { name: 'axi-go', language: 'Go', description: 'Safe, auditable execution kernel for AI agent tools.', repoHref: gh('axi-go'), docsHref: vdoc('axi'), docsLabel: 'pkg.go.dev' },
+      { name: 'mnemos', language: 'Go', description: 'Self-hosted memory brain for AI agents: evidence-backed claims, contradiction detection, and a cognitive layer that consolidates, forgets, predicts, and learns from its own errors — gets better with use, no vendor cloud, no LLM required.', repoHref: gh('mnemos'), docsHref: vdoc('mnemos'), docsLabel: 'pkg.go.dev' },
+      { name: 'chronos', language: 'Go', description: 'Time-series pattern detection for AI agents — trends, spikes, drops, anomalies as structured signals.', repoHref: 'https://github.com/felixgeelhaar/chronos', docsHref: 'https://pkg.go.dev/github.com/felixgeelhaar/chronos', docsLabel: 'pkg.go.dev' },
+      { name: 'mcp-rs', language: 'Rust', description: 'Rust port of mcp-go with a typed server API — a tested core, not yet full mcp-go parity.', repoHref: gh('mcp-rs'), docsHref: 'https://klarlabs-studio.github.io/mcp-rs/', docsLabel: 'API docs' },
+      { name: 'mcp-go', language: 'Go', description: 'Go framework for building MCP servers.', repoHref: gh('mcp-go'), docsHref: vdoc('mcp'), docsLabel: 'pkg.go.dev' },
+      { name: 'scout', language: 'Go', description: 'Browser automation. One binary, no Node, no Python.', repoHref: gh('scout'), docsHref: vdoc('scout'), docsLabel: 'pkg.go.dev' },
+      { name: 'briefkasten', language: 'Go', description: 'Any mailbox as an MCP server — list, fetch, send, search.', repoHref: gh('briefkasten'), docsHref: vdoc('briefkasten'), docsLabel: 'pkg.go.dev' },
     ],
   },
   {
     title: 'Resilience & observability',
     libraries: [
-      { name: 'fortify', description: 'Composable resilience for Go: circuit breaker, retry, rate limit, timeout — one API.', repoHref: gh('fortify'), docsHref: vdoc('fortify'), docsLabel: 'pkg.go.dev' },
-      { name: 'fortify-ts', description: 'Composable resilience for TypeScript: circuit breaker, retry, rate limit, bulkhead, fallback.', repoHref: gh('fortify-ts') },
-      { name: 'bolt', description: 'Zero-allocation slog handler for Go, with first-class OpenTelemetry.', repoHref: gh('bolt'), docsHref: vdoc('bolt'), docsLabel: 'pkg.go.dev' },
-      { name: 'auth-go', description: 'Auth for Go — magic link, password, TOTP, passkeys, sessions.', repoHref: gh('auth-go'), docsHref: godoc('auth-go'), docsLabel: 'pkg.go.dev' },
+      { name: 'fortify', language: 'Go', description: 'Composable resilience for Go: circuit breaker, retry, rate limit, timeout — one API.', repoHref: gh('fortify'), docsHref: vdoc('fortify'), docsLabel: 'pkg.go.dev' },
+      { name: 'fortify-ts', language: 'TypeScript', description: 'Composable resilience for TypeScript: circuit breaker, retry, rate limit, bulkhead, fallback.', repoHref: gh('fortify-ts') },
+      { name: 'bolt', language: 'Go', description: 'Zero-allocation slog handler for Go, with first-class OpenTelemetry.', repoHref: gh('bolt'), docsHref: vdoc('bolt'), docsLabel: 'pkg.go.dev' },
+      { name: 'auth-go', language: 'Go', description: 'Auth for Go — magic link, password, TOTP, passkeys, sessions.', repoHref: gh('auth-go'), docsHref: godoc('auth-go'), docsLabel: 'pkg.go.dev' },
     ],
   },
   {
     title: 'Developer tooling',
     libraries: [
-      { name: 'coverctl', description: 'Coverage your AI coding agent checks before commit — domain-aware, MCP-native.', repoHref: gh('coverctl'), docsHref: vdoc('coverctl'), docsLabel: 'pkg.go.dev' },
-      { name: 'statekit', description: 'Go-native statecharts, XState-JSON compatible.', repoHref: gh('statekit'), docsHref: vdoc('statekit'), docsLabel: 'pkg.go.dev' },
+      { name: 'coverctl', language: 'Go', description: 'Coverage your AI coding agent checks before commit — domain-aware, MCP-native.', repoHref: gh('coverctl'), docsHref: vdoc('coverctl'), docsLabel: 'pkg.go.dev' },
+      { name: 'statekit', language: 'Go', description: 'Go-native statecharts, XState-JSON compatible.', repoHref: gh('statekit'), docsHref: vdoc('statekit'), docsLabel: 'pkg.go.dev' },
     ],
   },
 ];
