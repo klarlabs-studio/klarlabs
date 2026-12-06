@@ -59,7 +59,12 @@ export const hosting = {
     true,
     'Each request is logged with a shortened IP address, the time, the URL requested, the response status, the referring page and your user agent. The address is shortened before it is written: the last part of an IPv4 address is set to zero, and an IPv6 address keeps only its first 48 bits, so the log does not contain your full address. The logs are kept for up to 14 days: on the cluster nodes until they are rotated out by size, and in a self-hosted log store (Loki) on the same Hetzner servers, which deletes them after 14 days. The load balancer in front of the site (Traefik) keeps no access log.',
   ),
-  processingAgreement: field('Whether a data processing agreement (Art. 28 GDPR) is in place with the hosting provider'),
+  // Owner: concluded with Hetzner on 2026-12-06, covering hosting and Hetzner mail.
+  processingAgreement: field(
+    'Whether a data processing agreement (Art. 28 GDPR) is in place with the hosting provider',
+    true,
+    'In place with Hetzner Online GmbH under Art. 28 GDPR since 6 December 2026, covering hosting and the Hetzner mail service.',
+  ),
   emailProvider: field('Email provider that receives mail sent to the contact address: name and country', true, 'Hetzner Online GmbH, Germany'),
 };
 
