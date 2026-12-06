@@ -22,6 +22,7 @@ export interface Product {
   ctaLabel?: string;
   /** Path under public/ to a square logo with a transparent background. */
   logo?: string;
+  favicon?: string;
   /**
    * The line of the AI-infrastructure family this product belongs to. Products
    * without one are studio work outside that story, listed in the compact
@@ -59,6 +60,8 @@ export const products: Product[] = [
   },
   {
     slug: 'rollops',
+    logo: '/logos/rollops-mark.svg',
+    favicon: '/logos/rollops-favicon.svg',
     line: 'operate',
     name: 'RollOps',
     tagline: 'Ship the same release through every environment.',
