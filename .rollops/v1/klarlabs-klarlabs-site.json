@@ -2,5 +2,9 @@
   "apiVersion": "rollops.klarlabs.de/v1",
   "kind": "DesiredRelease",
   "releaseId": "rel_01a24bcc-6609-7e71-a8b3-2d1ba8c9fa49",
+  "workload": {
+    "manifest": "deploy/k8s/klarlabs-site.yaml",
+    "container": "site"
+  },
   "strategy": "rolling"
 }
