@@ -2,9 +2,11 @@
 # (ADR-0012), named by .rollops/v1/klarlabs-klarlabs-site.json. It declares what
 # runs today: the site container only, pinned to the live digest. RollOps
 # replaces the "site" image with each release's digest; everything else here
-# is what a release keeps. This is also the file to apply by hand if rollopsd
-# is down. The contact-form sidecar is not part of it yet: adding it is a
-# later, separately reviewed change.
+# is what a release keeps. The rollout strategy, revision history and
+# progress deadline are left to the Kubernetes defaults (RollingUpdate
+# 25%/25%, 10, 600s), which is what runs. This is also the file to apply by
+# hand if rollopsd is down. The contact-form sidecar is not part of it yet:
+# adding it is a later, separately reviewed change.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -14,13 +16,6 @@ metadata:
     app: klarlabs-site
 spec:
   replicas: 1
-  revisionHistoryLimit: 10
-  progressDeadlineSeconds: 600
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 25%
-      maxUnavailable: 25%
   selector:
     matchLabels:
       app: klarlabs-site
