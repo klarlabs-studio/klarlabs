@@ -1,6 +1,6 @@
 # Build context: this directory
 # docker build -t klarlabs-site-contact apps/klarlabs-site-contact
-FROM golang:1.27-alpine AS build
+FROM golang:1.27.5-alpine AS build
 WORKDIR /src
 COPY go.mod ./
 COPY *.go ./
