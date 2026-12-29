@@ -4,10 +4,12 @@ The images for the site and its contact service are built by GitHub Actions
 today. They move to Kiln, which signs what it builds. This happens in steps,
 and the running site changes only in the last one.
 
-1. **Check only (now).** Kiln checks changes and publishes nothing. The checks
+1. **Check only (done).** Kiln checks changes and publishes nothing. The checks
    on GitHub stay. `deploy-site.yml` no longer starts by itself; it can be
    started by hand until Kiln has taken over.
-2. **Signed trial.** Kiln builds and signs both images from one reviewed
+2. **Signed trial (now).** A version tag like `v0.1.0` lets Kiln publish.
+   Nothing reacts to the tag by itself: somebody starts Kiln for it. Kiln
+   builds and signs both images from one reviewed
    commit, under a version tag of its own. `latest` does not move. The
    signature and both images are checked.
 3. **Switch.** RollOps rolls out the signed site image by its digest. The

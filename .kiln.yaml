@@ -1,17 +1,16 @@
-# Stage 1: prove and validate the two existing site artifacts without publishing.
-# Publish entries deliberately have NO event routed to publish. Do not enable
-# tag publishing before the signed trial in docs/site-kiln-cutover.md.
+# Step 2 of docs/site-kiln-cutover.md: a version tag publishes both images,
+# signed. Nothing watches for tags: somebody starts Kiln for one tag.
 apiVersion: kiln.klarlabs.de/v1
 kind: Pipeline
 on:
   pull_request: [prove]
   push: [prove]
-  tag: [prove]
+  tag: [prove, publish]
 prove:
   from: warden
   nox: false # Warden runs the strict nox CI gate, including code-security families.
-# Inert, schema-checked target declarations. No latest or legacy aliases: the
-# signed trial must not move any existing consumer's tag.
+# No latest and no short version tags: a release never moves a tag that
+# something else may follow.
 publish:
   - kind: image
     on: [tag]
@@ -34,6 +33,6 @@ publish:
 watch:
   remote: origin
   ref: main
-  pull_requests: false # Turned on with the signed trial.
+  pull_requests: false # Turned on once Kiln watches this repository.
   forks: off
   tags: false # No automatic historical tag replays; releases are deliberate.
