@@ -1,0 +1,28 @@
+# Do not overwrite Linux-installed dependencies with developer artifacts, or
+# send local history, secrets, generated output or proof caches in this build context.
+.git
+**/.git
+.kiln
+**/.kiln
+.warden
+**/.warden
+.nox
+**/.nox
+node_modules
+**/node_modules
+dist
+**/dist
+coverage
+**/coverage
+.astro
+**/.astro
+.vite
+**/.vite
+.env
+.env.*
+**/.env
+**/.env.*
+*.log
+**/*.log
+.DS_Store
+**/.DS_Store

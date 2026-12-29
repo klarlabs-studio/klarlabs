@@ -1,0 +1,39 @@
+# Stage 1: prove and validate the two existing site artifacts without publishing.
+# Publish entries deliberately have NO event routed to publish. Do not enable
+# tag publishing before the signed trial in docs/site-kiln-cutover.md.
+apiVersion: kiln.klarlabs.de/v1
+kind: Pipeline
+on:
+  pull_request: [prove]
+  push: [prove]
+  tag: [prove]
+prove:
+  from: warden
+  nox: false # Warden runs the strict nox CI gate, including code-security families.
+# Inert, schema-checked target declarations. No latest or legacy aliases: the
+# signed trial must not move any existing consumer's tag.
+publish:
+  - kind: image
+    on: [tag]
+    image: ghcr.io/klarlabs-studio/klarlabs-site
+    dockerfile: apps/klarlabs.de/Dockerfile
+    context: .
+    platforms: [linux/amd64]
+    tags: [sha, semver]
+    sign: cosign
+  - kind: image
+    on: [tag]
+    image: ghcr.io/klarlabs-studio/klarlabs-site-contact
+    dockerfile: apps/klarlabs-site-contact/Dockerfile
+    context: apps/klarlabs-site-contact
+    platforms: [linux/amd64]
+    tags: [sha, semver]
+    sign: cosign
+# Image smoke is a Warden gate step, not a post-publish Kiln task (a task
+# failure cannot stop a published artifact). Existing hosted PR checks remain.
+watch:
+  remote: origin
+  ref: main
+  pull_requests: false # Turned on with the signed trial.
+  forks: off
+  tags: false # No automatic historical tag replays; releases are deliberate.
