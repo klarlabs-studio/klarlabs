@@ -13,9 +13,9 @@ and the running site changes only in the last one.
    reacts to the tag by itself: somebody starts Kiln for it. Kiln builds and
    signs both images from one reviewed commit. `latest` does not move. The
    signature and both images are checked.
-3. **Switch (now).** RollOps rolls out the signed site image by its digest, with
+3. **Switch (done, 29 December 2026).** RollOps rolls out the signed site image by its digest, with
    the mail service of the contact form beside it. The previous digest stays
-   noted as the way back. After that, `deploy-site.yml` is removed.
+   noted as the way back. `deploy-site.yml` is still there and is removed next.
 
 Each step is reviewed on its own.
 

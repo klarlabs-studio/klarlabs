@@ -69,7 +69,7 @@ export const hosting = {
 };
 
 /** The date the privacy policy takes effect. Owner: the deploy date of the contact form. */
-export const privacyEffectiveDate = field('Effective date of this privacy policy', true, '6 December 2026');
+export const privacyEffectiveDate = field('Effective date of this privacy policy', true, '29 December 2026');
 
 const all: OwnerField[] = [...Object.values(operator), ...Object.values(hosting), privacyEffectiveDate];
 
