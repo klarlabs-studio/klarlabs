@@ -1,5 +1,5 @@
-# Step 2 of docs/site-kiln-cutover.md: a version tag publishes both images,
-# signed. Nothing watches for tags: somebody starts Kiln for one tag.
+# A version tag publishes both images, signed. Nothing watches for tags:
+# somebody starts Kiln for one tag (docs/site-release.md).
 apiVersion: kiln.klarlabs.de/v1
 kind: Pipeline
 on:
