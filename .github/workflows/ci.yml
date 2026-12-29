@@ -29,12 +29,14 @@ concurrency:
 
 jobs:
   ci:
-    uses: klarlabs-studio/.github/.github/workflows/js-ci.yml@main
+    uses: klarlabs-studio/.github/.github/workflows/js-ci.yml@fa614bfd8292d3f60c40df0b4f28f6afcf750e51 # reviewed 2026-12-28 main
     permissions:
       contents: read
       security-events: write
       pull-requests: write
-    secrets: inherit
+    # This workspace uses public npm dependencies and the local UI package.
+    # The reusable workflow gets the caller GITHUB_TOKEN automatically; no
+    # repository secret inheritance or additional package scope is needed.
     with:
       package-manager: pnpm
       # The shared nox gate enforces only once a scan reports baselined

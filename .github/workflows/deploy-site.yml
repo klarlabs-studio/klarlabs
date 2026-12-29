@@ -1,15 +1,8 @@
 name: Deploy site image
 
+# Started by hand only: the site is moving to Kiln, and two publishers must not
+# move the same image tag. See docs/site-kiln-cutover.md.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'apps/klarlabs.de/**'
-      - 'apps/klarlabs-site-contact/**'
-      - 'packages/ui/**'
-      - 'pnpm-lock.yaml'
-      - '.github/workflows/deploy-site.yml'
-    tags: ['site-v*.*.*']
   workflow_dispatch:
 
 permissions:

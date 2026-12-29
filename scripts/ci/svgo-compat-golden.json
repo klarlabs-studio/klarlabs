@@ -1,0 +1,18 @@
+[
+  [
+    "attribute selector",
+    "<svg xmlns=\"http://www.w3.org/2000/svg\"><rect data-tone=\"alert\" width=\"2\" height=\"3\" style=\"fill:#f00\"/><rect data-tone=\"ok\" width=\"4\" height=\"5\"/></svg>"
+  ],
+  [
+    "negation and nth-child",
+    "<svg xmlns=\"http://www.w3.org/2000/svg\"><g><rect class=\"skip\" width=\"1\" height=\"1\"/><rect width=\"2\" height=\"2\" style=\"stroke:#00f\"/><rect width=\"3\" height=\"3\"/></g></svg>"
+  ],
+  [
+    "stylesheet and inline specificity",
+    "<svg xmlns=\"http://www.w3.org/2000/svg\"><rect style=\"stroke:black;fill:blue\" width=\"2\" height=\"3\"/></svg>"
+  ],
+  [
+    "grouped and descendant selectors",
+    "<svg xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"2\" height=\"3\" style=\"opacity:.5\"/><g><circle r=\"1\" style=\"opacity:.5\"/></g><circle r=\"2\"/></svg>"
+  ]
+]
