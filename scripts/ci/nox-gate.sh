@@ -12,7 +12,9 @@ trap 'rm -rf -- "$out"' EXIT
 # and a baseline, an ignore file or a setting left behind there hides findings.
 tree="$out/tree"
 mkdir "$tree"
-git archive --format=tar HEAD | tar -xf - -C "$tree"
+# Not git archive, which leaves out what .gitattributes marks as export-ignore.
+GIT_INDEX_FILE="$out/index" git read-tree HEAD
+GIT_INDEX_FILE="$out/index" git checkout-index --all --prefix="$tree/"
 baseline="$tree/.nox/baseline.json"
 if [ -L "$tree/.nox" ] || [ -L "$baseline" ]; then
   echo ".nox/baseline.json has to be an ordinary file" >&2

@@ -58,6 +58,16 @@ test('nor has any other file that is not committed', () => {
   assert.deepEqual(gate((repo) => { writeFileSync(join(repo, '.noxignore'), '*'); writeFileSync(join(repo, '.nox.yaml'), 'scan: {}'); }), passes(null));
 });
 
+test('every committed file is scanned, also one left out of an export', () => {
+  const { scanned } = gate((repo, git) => {
+    writeFileSync(join(repo, '.gitattributes'), 'hidden.js export-ignore\n');
+    writeFileSync(join(repo, 'hidden.js'), '1');
+    git('add', '.');
+    git('commit', '-qm', 'files');
+  });
+  assert.deepEqual(scanned, ['.gitattributes', 'hidden.js', 'nox-gate.sh']);
+});
+
 test('nor has a change to the committed one', () => {
   const file = (repo) => join(repo, '.nox', 'baseline.json');
   for (const [name, change] of [
