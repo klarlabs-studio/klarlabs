@@ -44,7 +44,7 @@ done
 # homepage has to be told apart from it by what it says.
 docker run --rm --network none --entrypoint /bin/sh "$site" -ec '
   cd /usr/share/nginx/html
-  grep -q "Klarlabs" index.html || { echo "index.html is not the homepage of this site" >&2; exit 1; }
+  test -f index.html && grep -q "Klarlabs" index.html || { echo "index.html is not the homepage of this site" >&2; exit 1; }
   if grep -qi "welcome to nginx" index.html; then echo "index.html is the page of the base image" >&2; exit 1; fi
   test -s writing/index.html
   nginx -t'

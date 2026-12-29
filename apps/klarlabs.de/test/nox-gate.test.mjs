@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +20,7 @@ function gate(prepare) {
     mkdirSync(join(repo, '.nox'), { recursive: true });
     mkdirSync(bin);
     const env = { PATH: bin + delimiter + process.env.PATH, HOME: root, TMPDIR: root, CALLS: join(root, 'calls'), GIT_CONFIG_NOSYSTEM: '1' };
-    writeFileSync(join(bin, 'nox'), `#!/bin/sh\necho "$*" >> "$CALLS"\n[ "$1" = version ] && echo "nox ${version} (test)"\nexit 0\n`);
+    writeFileSync(join(bin, 'nox'), `#!/bin/sh\necho "$*" >> "$CALLS"\n[ "$1" = version ] && echo "nox ${version} (test)"\n[ "$1" = scan ] && ls -A > "$CALLS.scanned"\nwhile [ $# -gt 0 ]; do [ "$1" = --baseline ] && [ -e "$2" ] && cat "$2" > "$CALLS.baseline"; shift; done\nexit 0\n`);
     chmodSync(join(bin, 'nox'), 0o755);
     const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.test', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args], { cwd: repo, env, stdio: 'pipe' });
     git('init', '-q');
@@ -29,41 +29,48 @@ function gate(prepare) {
     git('commit', '-qm', 'start');
     prepare(repo, git);
     const run = spawnSync('bash', ['nox-gate.sh'], { cwd: repo, env, encoding: 'utf8' });
-    return { status: run.status, stderr: run.stderr, asked: readFileSync(env.CALLS, 'utf8').includes('ci-gate') };
+    return {
+      status: run.status,
+      asked: readFileSync(env.CALLS, 'utf8').includes('ci-gate'),
+      scanned: existsSync(`${env.CALLS}.scanned`) ? readFileSync(`${env.CALLS}.scanned`, 'utf8').trim().split('\n').sort() : [],
+      baseline: existsSync(`${env.CALLS}.baseline`) ? readFileSync(`${env.CALLS}.baseline`, 'utf8') : null,
+    };
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 }
 
-const baseline = (repo, text = '{}') => writeFileSync(join(repo, '.nox', 'baseline.json'), text);
+const write = (repo, text) => writeFileSync(join(repo, '.nox', 'baseline.json'), text);
+const commit = (git) => { git('add', '-f', '.nox'); git('commit', '-qm', 'baseline'); };
+const passes = (baseline) => ({ status: 0, asked: true, scanned: baseline ? ['.nox', 'nox-gate.sh'] : ['nox-gate.sh'], baseline });
 
-test('without a baseline the gate decides', () => {
-  assert.deepEqual(gate(() => {}), { status: 0, stderr: '', asked: true });
+test('the gate runs without a baseline, and with a committed one', () => {
+  assert.deepEqual(gate(() => {}), passes(null));
+  assert.deepEqual(gate((repo, git) => { write(repo, 'committed'); commit(git); }), passes('committed'));
 });
 
-test('a committed baseline counts', () => {
-  const result = gate((repo, git) => { baseline(repo); git('add', '-f', '.nox'); git('commit', '-qm', 'baseline'); });
-  assert.deepEqual(result, { status: 0, stderr: '', asked: true });
+test('a baseline that is not committed has no say', () => {
+  assert.deepEqual(gate((repo) => write(repo, 'left behind')), passes(null), 'untracked');
+  assert.deepEqual(gate((repo, git) => { write(repo, 'staged'); git('add', '-f', '.nox'); }), passes(null), 'staged');
 });
 
-test('a baseline left behind in the working tree stops the gate', () => {
-  const result = gate((repo) => baseline(repo));
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /not committed/);
-  assert.equal(result.asked, false);
+test('nor has any other file that is not committed', () => {
+  assert.deepEqual(gate((repo) => { writeFileSync(join(repo, '.noxignore'), '*'); writeFileSync(join(repo, '.nox.yaml'), 'scan: {}'); }), passes(null));
 });
 
-test('so does one that is not the committed one', () => {
-  for (const [name, prepare] of [
-    ['ignored', (repo) => { writeFileSync(join(repo, '.git', 'info', 'exclude'), '.nox\n'); baseline(repo); }],
-    ['staged', (repo, git) => { baseline(repo); git('add', '-f', '.nox'); }],
-    ['changed', (repo, git) => { baseline(repo); git('add', '-f', '.nox'); git('commit', '-qm', 'baseline'); baseline(repo, '{"more":1}'); }],
-    ['hidden from git status', (repo, git) => { baseline(repo); git('add', '-f', '.nox'); git('commit', '-qm', 'baseline'); git('update-index', '--assume-unchanged', '.nox/baseline.json'); baseline(repo, '{"more":1}'); }],
-    ['removed', (repo, git) => { baseline(repo); git('add', '-f', '.nox'); git('commit', '-qm', 'baseline'); rmSync(join(repo, '.nox', 'baseline.json')); }],
-    ['a committed link to a file that is not', (repo, git) => { symlinkSync('../other.json', join(repo, '.nox', 'baseline.json')); git('add', '-f', '.nox'); git('commit', '-qm', 'link'); writeFileSync(join(repo, 'other.json'), '{}'); }],
+test('nor has a change to the committed one', () => {
+  const file = (repo) => join(repo, '.nox', 'baseline.json');
+  for (const [name, change] of [
+    ['changed', (repo) => write(repo, 'more')],
+    ['hidden from git status', (repo, git) => { git('update-index', '--assume-unchanged', '.nox/baseline.json'); write(repo, 'more'); }],
+    ['removed', (repo) => rmSync(file(repo))],
+    ['a link', (repo) => { rmSync(file(repo)); writeFileSync(join(repo, 'other.json'), 'more'); symlinkSync('../other.json', file(repo)); }],
   ]) {
-    const result = gate(prepare);
-    assert.equal(result.status, 1, name);
-    assert.equal(result.asked, false, name);
+    assert.deepEqual(gate((repo, git) => { write(repo, 'committed'); commit(git); change(repo, git); }), passes('committed'), name);
   }
+});
+
+test('a committed link stops the gate', () => {
+  const result = gate((repo, git) => { symlinkSync('../other.json', join(repo, '.nox', 'baseline.json')); commit(git); writeFileSync(join(repo, 'other.json'), 'more'); });
+  assert.deepEqual(result, { status: 1, asked: false, scanned: [], baseline: null });
 });
