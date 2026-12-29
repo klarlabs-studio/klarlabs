@@ -1,7 +1,8 @@
-# Releases of the site: relicta plans the version, writes the notes, asks for
-# the approval and sets the signed tag. The tag publishes nothing by itself:
-# somebody starts Kiln for it (docs/site-kiln-cutover.md). The UI package has
-# its own ui-v tags.
+# Releases of the site: relicta plans the version, writes the notes and records
+# the approval. It cannot sign tags yet and refuses to set an unsigned one, so
+# the signed tag is set by hand and the run closed with --skip-tag. The tag
+# publishes nothing by itself: somebody starts Kiln for it
+# (docs/site-kiln-cutover.md). The UI package has its own ui-v tags.
 versioning:
   strategy: conventional
   tag_prefix: v

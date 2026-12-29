@@ -10,3 +10,7 @@ coverage/
 
 # relicta keeps the state of a release run here
 .relicta/
+
+# Kiln keeps the state of its runs here; keys under .kiln/signing are committed
+.kiln/*
+!.kiln/signing/
