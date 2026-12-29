@@ -52,6 +52,13 @@ const statusVariant = product.status === 'coming-soon' ? 'neutral' : 'accent';
             </kl-button>
           )
         }
+        {
+          product.repoHref && (
+            <kl-button size="lg" variant="secondary" href={product.repoHref} target="_blank">
+              View on GitHub
+            </kl-button>
+          )
+        }
         <kl-badge variant={statusVariant}>{statusLabel}</kl-badge>
       </span>
       {/* The slot is on a wrapper that always renders: Astro drops a slot
@@ -91,7 +98,7 @@ const statusVariant = product.status === 'coming-soon' ? 'neutral' : 'accent';
         product.features.length > 0 && (
           <section>
             <span class="section-label">Features</span>
-            <div class="features">
+            <div class:list={['features', { pairs: product.sections && product.features.length === 4 }]}>
               {product.features.map((f) => (
                 <kl-feature-card
                   heading={f.heading}
@@ -103,6 +110,44 @@ const statusVariant = product.status === 'coming-soon' ? 'neutral' : 'accent';
             </div>
           </section>
         )
+      }
+
+      {
+        product.sections?.map((s) => (
+          <section>
+            <h2 class="section-label">{s.label}</h2>
+            {s.intro && <p class="copy">{s.intro}</p>}
+            {s.items && (
+              <div class:list={['features', { pairs: s.items.length === 4 }]}>
+                {s.items.map((f) => (
+                  <kl-feature-card
+                    heading={f.heading}
+                    style="--kl-feature-accent: var(--product-accent, var(--kl-accent))"
+                  >
+                    {f.body}
+                  </kl-feature-card>
+                ))}
+              </div>
+            )}
+            {s.commands && (
+              <dl class="commands">
+                {s.commands.map((c) => (
+                  <div>
+                    <dt>{c.caption}</dt>
+                    <dd tabindex="0"><code>{c.code}</code></dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {s.links && (
+              <ul class="links">
+                {s.links.map((l) => (
+                  <li><a href={l.href}>{l.label} →</a></li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))
       }
 
       {
@@ -188,10 +233,82 @@ const statusVariant = product.status === 'coming-soon' ? 'neutral' : 'accent';
     color: var(--kl-ink-secondary);
   }
 
+  h2.section-label {
+    margin: 0;
+  }
+
+  section {
+    min-inline-size: 0;
+  }
+
+  .commands {
+    display: grid;
+    gap: var(--kl-space-4);
+    margin: 0;
+    max-inline-size: var(--kl-content-md);
+  }
+
+  .commands > div {
+    min-inline-size: 0;
+  }
+
+  .commands dt {
+    margin-block-end: var(--kl-space-2);
+    font-family: var(--kl-font-sans);
+    font-size: var(--kl-text-sm);
+    color: var(--kl-ink-secondary);
+  }
+
+  .commands dd {
+    margin: 0;
+    padding: var(--kl-space-3) var(--kl-space-4);
+    overflow-x: auto;
+    border: 1px solid var(--kl-border);
+    border-radius: var(--kl-radius-md);
+    background: var(--kl-surface-raised);
+  }
+
+  .commands dd:focus-visible {
+    outline: 2px solid var(--product-accent, var(--kl-accent));
+    outline-offset: 2px;
+  }
+
+  .commands code {
+    font-family: var(--kl-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: var(--kl-text-sm);
+    color: var(--kl-ink);
+    white-space: pre;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kl-space-3) var(--kl-space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--kl-font-sans);
+    font-size: var(--kl-text-md);
+  }
+
+  .links a {
+    color: var(--kl-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--product-accent, var(--kl-accent));
+    text-underline-offset: 0.25em;
+  }
+
   .features {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: var(--kl-space-5);
+  }
+
+  /* Four cards stand two by two instead of three and one. */
+  @media (min-width: 700px) {
+    .features.pairs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .cta-section {

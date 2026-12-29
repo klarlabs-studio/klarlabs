@@ -86,16 +86,17 @@ const dateLabel = new Date(article.date).toLocaleDateString('en-US', {
             if (block.type === 'p') return <p class="copy">{block.text}</p>;
             if (block.type === 'h') return <h2 class="subhead">{block.text}</h2>;
             if (block.type === 'image') return (
-              <figure class="editorial-image">
-                {block.zoom ? (
-                  <a class="editorial-image-zoom" href={block.src} aria-label="Open the full-size factory map">
-                    <picture>
-                      {block.mobileSrc && <source media="(max-width: 600px)" srcset={block.mobileSrc} width={block.mobileWidth} height={block.mobileHeight} />}
-                      <img src={block.src} alt={block.alt} width={block.width} height={block.height} decoding="async" loading="lazy" />
-                    </picture>
-                  </a>
-                ) : <img src={block.src} alt={block.alt} width={block.width} height={block.height} decoding="async" loading="lazy" />}
-                {block.caption && <figcaption class="chart-caption">{block.caption}{block.zoom && <> <a href={block.src}>Open the full factory map →</a></>}</figcaption>}
+              <figure class:list={['editorial-image', { wide: block.wide }]}>
+                <img src={block.src} alt={block.alt} width={block.width} height={block.height} decoding="async" loading="lazy" />
+                {block.caption && <figcaption class="chart-caption">{block.caption}</figcaption>}
+                {block.wide && (
+                  <details class="closer-look">
+                    <summary>Take a closer look</summary>
+                    <div class="closer-look-view" tabindex="0" role="region" aria-label="Larger map, scrolls sideways">
+                      <img src={block.src} alt="" width={block.width} height={block.height} decoding="async" loading="lazy" />
+                    </div>
+                  </details>
+                )}
               </figure>
             );
             if (block.type === 'link') return (
@@ -366,17 +367,54 @@ const dateLabel = new Date(article.date).toLocaleDateString('en-US', {
     gap: var(--kl-space-3);
   }
 
-  .editorial-image-zoom, .editorial-image picture {
-    display: block;
-    min-inline-size: 0;
-  }
-
   .editorial-image img {
     display: block;
     inline-size: 100%;
     block-size: auto;
     border-radius: var(--kl-radius-lg, 12px);
     border: 1px solid var(--kl-border);
+  }
+
+  /* The map needs more room than the text; it never exceeds the window. */
+  .editorial-image.wide {
+    --figure-width: min(100vw - 2 * var(--kl-space-5), 1240px);
+    inline-size: var(--figure-width);
+    margin-inline: calc(50% - var(--figure-width) / 2);
+  }
+
+  /* On a phone the whole map fits, but its small labels need a larger view. */
+  .closer-look {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .closer-look {
+      display: block;
+      min-inline-size: 0;
+    }
+  }
+
+  .closer-look summary {
+    cursor: pointer;
+    padding-block: var(--kl-space-3);
+    font-family: var(--kl-font-sans);
+    font-size: var(--kl-text-sm);
+    color: var(--article-accent, var(--kl-accent));
+  }
+
+  .closer-look-view {
+    overflow-x: auto;
+    border-radius: var(--kl-radius-lg, 12px);
+  }
+
+  .closer-look-view:focus-visible {
+    outline: 2px solid var(--article-accent, var(--kl-accent));
+    outline-offset: 2px;
+  }
+
+  .editorial-image .closer-look-view img {
+    inline-size: 1500px;
+    max-inline-size: none;
   }
 
   .editorial-followup {

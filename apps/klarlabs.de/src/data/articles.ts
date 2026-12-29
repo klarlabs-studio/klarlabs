@@ -1,6 +1,6 @@
 export type ArticleBlock =
   | { type: 'p'; text: string }
-  | { type: 'image'; src: string; alt: string; width: number; height: number; caption?: string; mobileSrc?: string; mobileWidth?: number; mobileHeight?: number; zoom?: boolean }
+  | { type: 'image'; src: string; alt: string; width: number; height: number; caption?: string; /** Wider than the text, with a larger view to scroll on phones. */ wide?: boolean }
   | { type: 'link'; text: string; href: string; label: string }
   | { type: 'h'; text: string }
   | { type: 'quote'; text: string }
@@ -51,7 +51,7 @@ export const articles: Article[] = [
     "title": "What is a software factory?",
     "dek": "Why I’m building a human-led delivery system at Klarlabs, from intent to running software. The story begins with a single security inspection station.",
     "date": "2026-12-29",
-    "readingMinutes": 5,
+    "readingMinutes": 4,
     "author": "Felix Geelhaar",
     "accent": "#72E4F6",
     "tags": [
@@ -66,7 +66,7 @@ export const articles: Article[] = [
       },
       {
         "type": "p",
-        "text": "AI agents change how much of that work can be done by software. What they don't change is the responsibility for the result. Someone still needs to decide what is worth building, what risks are acceptable and whether the software is ready for users. At Klarlabs, I am building a factory around that responsibility."
+        "text": "AI agents change how much of that work software can do. The responsibility stays with people: someone decides what is worth building, which risks are acceptable and when it is ready for users. At Klarlabs, I’m building a factory around that idea."
       },
       {
         "type": "h",
@@ -74,11 +74,11 @@ export const articles: Article[] = [
       },
       {
         "type": "p",
-        "text": "Give a capable coding agent a well-defined problem and it can produce a substantial change quickly. That is useful. But producing a change is only one part of delivery. Did it solve the right problem? Does it introduce a security issue? Can we build the same artifact again? Is the release the version we actually checked? And when it reaches production, can we see what happened?"
+        "text": "Give a capable coding agent a well-defined problem and it can produce a substantial change quickly. That is exciting, and it is only one part of delivery. Did it solve the right problem? Is it secure? Can we build the same artifact again? Is the release the version we actually checked? And once it reaches production, can we see what happens?"
       },
       {
         "type": "p",
-        "text": "The difference is easy to miss when you measure activity instead of outcomes. A September 2026 revision of an NBER working paper estimated cumulative gains associated with autonomous coding-agent adoption of about 240% in commits but only 30% in releases in a matched study of more than 500,000 GitHub developers. Those are different outcomes measured against their own baselines, not a conversion rate. It does not prove what is happening inside Klarlabs, but it illustrates why faster coding alone is not the goal."
+        "text": "Writing more code and shipping more software turn out to be two different things. An NBER working paper studied more than 500,000 GitHub developers. For autonomous coding agents, it estimates a cumulative gain of about 240% in commits, and about 30% in releases. Each number is measured against its own baseline. Side by side, they raise the question I find most interesting: what would it take for releases to catch up?"
       },
       {
         "type": "link",
@@ -97,20 +97,20 @@ export const articles: Article[] = [
       {
         "type": "list",
         "items": [
-          "Intent. A person decides the problem to solve, the desired outcome and the constraints. The work has a clear place to start.",
-          "Implement. An agent or a person implements a small, well-scoped change and records what was done.",
-          "Assurance. Independent reviews, security checks and deterministic tests establish what we know about the change. Failure is a result, not an instruction to find a way around the check.",
-          "Release. We build an identifiable artifact, establish its provenance, decide whether to release it and deploy the approved version.",
-          "Operate and learn. We observe the running software, respond to regressions and use that evidence to improve the next change."
+          "Intent. A person decides which problem to solve, what the outcome should be and where the limits are.",
+          "Implement. An agent or a person makes a small, well-scoped change and records what was done.",
+          "Assurance. Independent reviews, security checks and tests show what we know about the change.",
+          "Release. We build an identifiable artifact, establish where it came from and decide whether it goes out.",
+          "Operate and learn. We watch the running software and use what we see to make the next change better."
         ]
       },
       {
         "type": "p",
-        "text": "The goal is that the output of one part becomes usable evidence for the next. An agent should not be the only judge of its own work, a passing test should refer to a particular revision, and a release decision should be traceable to the artifact that will run. A person remains responsible for intent and final release authority."
+        "text": "The idea behind the loop is simple: each step hands something useful to the next. A second opinion instead of an agent judging its own work. A test result that belongs to one exact version. A release decision you can trace to the software that is running. And a person who sets the direction and has the final say."
       },
       {
         "type": "p",
-        "text": "The manufacturing metaphor has limits. Software is not a set of identical widgets, and solving unfamiliar problems is not something I want to reduce to a conveyor belt. I want to standardize the repeatable work around discovery, judgment and creativity, without pretending that those things can all be automated."
+        "text": "I like the factory as a picture because it is about flow, not about identical widgets. Standardize the work that repeats, and there is more room for the discovery, judgment and creativity that make software worth using."
       },
       {
         "type": "h",
@@ -118,21 +118,31 @@ export const articles: Article[] = [
       },
       {
         "type": "p",
-        "text": "My factory did not start with a grand architecture. I was the manual guard for security review. As I worked with agent-written code, I started learning about code review, software security and software bills of materials (SBOMs). I needed to understand what had changed, what dependencies the code introduced and whether I could trust the resulting release. I could review everything myself, but that approach would eventually make me the bottleneck."
+        "text": "My factory did not start with a grand architecture. It started with me as the manual guard for security review. The more agent-written code I worked with, the more I wanted to know: what changed, which dependencies came along, and can I trust the result? I could review everything myself, but then I would become the bottleneck."
       },
       {
         "type": "p",
-        "text": "My first focus was Nox. I wanted security checks to be part of the development workflow rather than a manual inspection at the end. Nox helps inspect changes and their dependencies for security problems. That gives people and agents something concrete to review; it does not prove that every vulnerability has been found."
+        "text": "Nox was my first step towards building security into the factory itself. Instead of making security a final inspection, I wanted it to be part of every change, giving people and agents actionable feedback while they are still working. That idea became Nox: an open-source, offline-first security scanner designed for both traditional software and AI applications."
+      },
+      {
+        "type": "p",
+        "text": "Nox calls itself “the security scanner that understands your AI app”. It looks where AI features tend to break, such as prompts, agents with tools and MCP servers, and it covers the classics too: secrets, dependencies, infrastructure and the code itself. The core scan is deterministic, so the same input gives the same result, and agents can call it while they work."
       },
       {
         "type": "link",
-        "text": "Public repository",
+        "text": "See what it finds and how to start",
+        "href": "/products/nox/",
+        "label": "Explore Nox"
+      },
+      {
+        "type": "link",
+        "text": "Read the source",
         "href": "https://github.com/Nox-HQ/nox",
         "label": "Nox on GitHub"
       },
       {
         "type": "p",
-        "text": "Security was the first problem I tried to solve, not the last. As I kept building, other questions surfaced: how to know a change is ready for release, how to make testing reliable and early, how to identify what a package actually contains, and how to coordinate more than one agent. Each question led to another part of the factory."
+        "text": "Security was the first problem I wanted to solve, not the last. New questions came up as I kept building: how do I know a change is ready for release? How can testing be early and reliable? What does a package actually contain? How do several agents work together? Each question led to another part of the factory."
       },
       {
         "type": "h",
@@ -140,11 +150,11 @@ export const articles: Article[] = [
       },
       {
         "type": "p",
-        "text": "I am not trying to maximize the number of agents running at once, the number of commits they create or the number of tools in the system. I want to finish useful, reliable work faster. That means observing the entire journey: time from intent to release, time spent waiting, defects that escape verification, repairs after release, and the cost of getting a useful result."
+        "text": "Success is not the number of agents running at once or the number of commits they create. I want to finish useful, reliable work faster. So I look at the whole journey: the time from intent to release, the time spent waiting, the defects that slip through, and what a useful result costs."
       },
       {
         "type": "p",
-        "text": "The factory is still taking shape. Some systems are in everyday use, some are only partly connected, and some are being built. We do not yet have one complete evidence record from the original request to the running release. The open-source tools and deployed applications do not all use the same release path; some are built through GitHub Actions. Operational lessons still need a person to turn them into planned work. I want to make those limitations visible rather than market a finished machine that does not exist."
+        "text": "I see the factory as a place to experiment with a different way of building software: where a security check, a test result or a lesson from production becomes useful input for the next decision. With every component, I want to learn how much more reliably we can turn ideas into software that people actually use."
       },
       {
         "type": "h",
@@ -152,7 +162,7 @@ export const articles: Article[] = [
       },
       {
         "type": "p",
-        "text": "Over this series, I will reveal the parts of the Klarlabs factory one by one. For each, I want to share the problem that motivated it, the design decisions, what broke, what the evidence says and what remains unresolved. The illustration at the end of each article will build up the same factory as the story progresses. Today, the first station is Nox, the security inspection station."
+        "text": "Over this series, I will reveal the parts of the Klarlabs factory one by one: the problem behind each one, the design decisions, what broke and what I learned. The map below grows with the story. Today, the first station lights up: Nox, the security inspection station."
       },
       {
         "type": "p",
@@ -161,14 +171,11 @@ export const articles: Article[] = [
       {
         "type": "image",
         "src": "/writing/factory/Klarlabs-Factory-Reveal-01.png",
-        "alt": "Horizontal factory delivery flow from human intent through intake, orchestration, source assurance, artifact build, registry, deployment and operation. Nox is the first named component in source assurance; all other products are sealed. The release tag lane is separate from optional release governance. Dashed paths show manual handoffs and learning; smaller support cards distinguish observed use, on-demand use and planned capabilities.",
+        "alt": "Map of the software factory. The line runs from human intent through intake, orchestration, source assurance, build and signing, a registry and deployment to operation, and a dashed path leads back from operation to intent. In source assurance, the security station is revealed as Nox, with its fox logo. All other components are still sealed.",
         "width": 3200,
         "height": 1690,
-        "caption": "Factory field notes · Reveal 01: Nox, the security inspection station. Follow the production line from intent to running software. Source proof precedes published artifact builds where configured. An approved tag can select a release build; publishing an artifact and approving its deployment are separate decisions. The dashed return path shows where operational lessons should feed future decisions; that handoff is still manual. The colors mark editorial reveals, not deployment status. On small screens, the figure shows the assurance station; open the full map to explore the whole factory.",
-        "mobileSrc": "/writing/factory/Klarlabs-Factory-Reveal-01-Mobile.png",
-        "mobileWidth": 1080,
-        "mobileHeight": 1120,
-        "zoom": true
+        "wide": true,
+        "caption": "Factory field notes · Reveal 01: Nox. Follow the production line from intent to running software. Each article reveals another component."
       }
     ]
   },
