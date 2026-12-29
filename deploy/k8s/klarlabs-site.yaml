@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: site
-          image: ghcr.io/klarlabs-studio/klarlabs-site@sha256:5488b689447cc4ccc0ac2c481a9cf2e78a05495a72c7f26b30cc9d993b0c9094
+          image: ghcr.io/klarlabs-studio/klarlabs-site@sha256:79a4592cf2541247fc086651f693e08cdb5ee07b4b3977982f7d300c3c2517a8
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -69,7 +69,7 @@ spec:
         # with the email address. A pod that never becomes ready does not
         # replace the running one. A workload of its own would separate the two.
         - name: contact
-          image: ghcr.io/klarlabs-studio/klarlabs-site-contact@sha256:152d60721969eb48db3ad37e9c731d3c8f5a23103d27e543abf79c5de23bfbe7
+          image: ghcr.io/klarlabs-studio/klarlabs-site-contact@sha256:c24ee15c67384ea156fc6056270bee28196ff72f3a3bdfc15f615c77999aa1eb
           imagePullPolicy: Always
           envFrom:
             - secretRef:
