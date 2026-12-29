@@ -1,5 +1,7 @@
 export type ArticleBlock =
   | { type: 'p'; text: string }
+  | { type: 'image'; src: string; alt: string; width: number; height: number; caption?: string; mobileSrc?: string; mobileWidth?: number; mobileHeight?: number; zoom?: boolean }
+  | { type: 'link'; text: string; href: string; label: string }
   | { type: 'h'; text: string }
   | { type: 'quote'; text: string }
   | { type: 'list'; items: string[] }
@@ -44,6 +46,132 @@ export interface Article {
  * Klarlabs writing — engineering notes.
  */
 export const articles: Article[] = [
+  {
+    "slug": "building-a-software-factory",
+    "title": "What is a software factory?",
+    "dek": "Why I’m building a human-led delivery system at Klarlabs, from intent to running software. The story begins with a single security inspection station.",
+    "date": "2026-12-29",
+    "readingMinutes": 5,
+    "author": "Felix Geelhaar",
+    "accent": "#72E4F6",
+    "tags": [
+      "Software Factory",
+      "AI",
+      "Engineering"
+    ],
+    "blocks": [
+      {
+        "type": "p",
+        "text": "A software factory is a system that turns an idea, a customer problem or an incident into running software through a repeatable, evidence-backed process. It covers the whole lifecycle: deciding what matters, making a change, verifying it, releasing it, operating it and learning from what happens afterwards."
+      },
+      {
+        "type": "p",
+        "text": "AI agents change how much of that work can be done by software. What they don't change is the responsibility for the result. Someone still needs to decide what is worth building, what risks are acceptable and whether the software is ready for users. At Klarlabs, I am building a factory around that responsibility."
+      },
+      {
+        "type": "h",
+        "text": "Why a factory, not just an agent?"
+      },
+      {
+        "type": "p",
+        "text": "Give a capable coding agent a well-defined problem and it can produce a substantial change quickly. That is useful. But producing a change is only one part of delivery. Did it solve the right problem? Does it introduce a security issue? Can we build the same artifact again? Is the release the version we actually checked? And when it reaches production, can we see what happened?"
+      },
+      {
+        "type": "p",
+        "text": "The difference is easy to miss when you measure activity instead of outcomes. A September 2026 revision of an NBER working paper estimated cumulative gains associated with autonomous coding-agent adoption of about 240% in commits but only 30% in releases in a matched study of more than 500,000 GitHub developers. Those are different outcomes measured against their own baselines, not a conversion rate. It does not prove what is happening inside Klarlabs, but it illustrates why faster coding alone is not the goal."
+      },
+      {
+        "type": "link",
+        "text": "Research reference (working paper, revised September 2026)",
+        "href": "https://www.nber.org/papers/w35275",
+        "label": "Writing Code vs. Shipping Code"
+      },
+      {
+        "type": "h",
+        "text": "The loop I want to build"
+      },
+      {
+        "type": "p",
+        "text": "I think of the factory as a loop rather than an assembly line that ends at a pull request."
+      },
+      {
+        "type": "list",
+        "items": [
+          "Intent. A person decides the problem to solve, the desired outcome and the constraints. The work has a clear place to start.",
+          "Implement. An agent or a person implements a small, well-scoped change and records what was done.",
+          "Assurance. Independent reviews, security checks and deterministic tests establish what we know about the change. Failure is a result, not an instruction to find a way around the check.",
+          "Release. We build an identifiable artifact, establish its provenance, decide whether to release it and deploy the approved version.",
+          "Operate and learn. We observe the running software, respond to regressions and use that evidence to improve the next change."
+        ]
+      },
+      {
+        "type": "p",
+        "text": "The goal is that the output of one part becomes usable evidence for the next. An agent should not be the only judge of its own work, a passing test should refer to a particular revision, and a release decision should be traceable to the artifact that will run. A person remains responsible for intent and final release authority."
+      },
+      {
+        "type": "p",
+        "text": "The manufacturing metaphor has limits. Software is not a set of identical widgets, and solving unfamiliar problems is not something I want to reduce to a conveyor belt. I want to standardize the repeatable work around discovery, judgment and creativity, without pretending that those things can all be automated."
+      },
+      {
+        "type": "h",
+        "text": "How mine began"
+      },
+      {
+        "type": "p",
+        "text": "My factory did not start with a grand architecture. I was the manual guard for security review. As I worked with agent-written code, I started learning about code review, software security and software bills of materials (SBOMs). I needed to understand what had changed, what dependencies the code introduced and whether I could trust the resulting release. I could review everything myself, but that approach would eventually make me the bottleneck."
+      },
+      {
+        "type": "p",
+        "text": "My first focus was Nox. I wanted security checks to be part of the development workflow rather than a manual inspection at the end. Nox helps inspect changes and their dependencies for security problems. That gives people and agents something concrete to review; it does not prove that every vulnerability has been found."
+      },
+      {
+        "type": "link",
+        "text": "Public repository",
+        "href": "https://github.com/Nox-HQ/nox",
+        "label": "Nox on GitHub"
+      },
+      {
+        "type": "p",
+        "text": "Security was the first problem I tried to solve, not the last. As I kept building, other questions surfaced: how to know a change is ready for release, how to make testing reliable and early, how to identify what a package actually contains, and how to coordinate more than one agent. Each question led to another part of the factory."
+      },
+      {
+        "type": "h",
+        "text": "What success looks like"
+      },
+      {
+        "type": "p",
+        "text": "I am not trying to maximize the number of agents running at once, the number of commits they create or the number of tools in the system. I want to finish useful, reliable work faster. That means observing the entire journey: time from intent to release, time spent waiting, defects that escape verification, repairs after release, and the cost of getting a useful result."
+      },
+      {
+        "type": "p",
+        "text": "The factory is still taking shape. Some systems are in everyday use, some are only partly connected, and some are being built. We do not yet have one complete evidence record from the original request to the running release. The open-source tools and deployed applications do not all use the same release path; some are built through GitHub Actions. Operational lessons still need a person to turn them into planned work. I want to make those limitations visible rather than market a finished machine that does not exist."
+      },
+      {
+        "type": "h",
+        "text": "One factory, one component at a time"
+      },
+      {
+        "type": "p",
+        "text": "Over this series, I will reveal the parts of the Klarlabs factory one by one. For each, I want to share the problem that motivated it, the design decisions, what broke, what the evidence says and what remains unresolved. The illustration at the end of each article will build up the same factory as the story progresses. Today, the first station is Nox, the security inspection station."
+      },
+      {
+        "type": "p",
+        "text": "The next article starts with the question I faced after security review: how do I know that the software is ready to release, and how do I explain to customers what has changed?"
+      },
+      {
+        "type": "image",
+        "src": "/writing/factory/Klarlabs-Factory-Reveal-01.png",
+        "alt": "Horizontal factory delivery flow from human intent through intake, orchestration, source assurance, artifact build, registry, deployment and operation. Nox is the first named component in source assurance; all other products are sealed. The release tag lane is separate from optional release governance. Dashed paths show manual handoffs and learning; smaller support cards distinguish observed use, on-demand use and planned capabilities.",
+        "width": 3200,
+        "height": 1690,
+        "caption": "Factory field notes · Reveal 01: Nox, the security inspection station. Follow the production line from intent to running software. Source proof precedes published artifact builds where configured. An approved tag can select a release build; publishing an artifact and approving its deployment are separate decisions. The dashed return path shows where operational lessons should feed future decisions; that handoff is still manual. The colors mark editorial reveals, not deployment status. On small screens, the figure shows the assurance station; open the full map to explore the whole factory.",
+        "mobileSrc": "/writing/factory/Klarlabs-Factory-Reveal-01-Mobile.png",
+        "mobileWidth": 1080,
+        "mobileHeight": 1120,
+        "zoom": true
+      }
+    ]
+  },
   {
     slug: 'one-belief-one-trust',
     title: 'One belief, one trust',
@@ -1046,3 +1174,16 @@ $ tokenops coach prompts     # per-session waste, ranked by tokens / $ / hours`,
     },
   },
 ];
+
+
+/** Dated editorial notes for historic articles. The original measurements and text stay unchanged. */
+export const factoryFollowups: Record<string, { date: string; text: string }> = {
+  'the-check-that-said-no': { date: '29 December 2026', text: 'This August account of checks that appeared green without establishing evidence is part of the history behind our software factory. Our new series traces how independent verification, build evidence and release decisions came together.' },
+  'where-ai-coding-tokens-actually-go': { date: '29 December 2026', text: 'These July measurements are historical, not a promise of savings on every workload. The factory series revisits agent efficiency in the context of model selection, independent review and completed work. For a current TokenOps installation, see the linked repository: the maintained cask is klarlabs-studio/tap/tokenops (checked 29 December 2026).' },
+  'the-tool-was-guessing': { date: '29 December 2026', text: 'This earlier measurement failure is an example of why the factory must distinguish observed evidence from estimates. Follow the new series as we apply the same principle to delivery and reliability.' },
+  'the-drift-nobody-checks-for': { date: '29 December 2026', text: 'This August report describes Roady at v0.16. Roady is Apache-2.0 licensed; for current installation instructions see the repository. The factory series explores how a durable plan and auditable execution fit together.' },
+  'one-belief-one-trust': { date: '29 December 2026', text: 'This October experiment is a historical benchmark, not a current performance claim. The software factory series connects evidence-backed memory with independent verification and measurable improvement.' },
+  'is-the-brain-healthy': { date: '29 December 2026', text: 'The memory health measurements here were made in July. Our factory series revisits what evidence-backed learning means for agents across the delivery loop.' },
+  'from-store-to-brain': { date: '29 December 2026', text: 'This earlier explanation of the memory layer provides background for the factory series, where we consider what agents need to retain and how to verify what they learn.' },
+  'meet-mnemos': { date: '29 December 2026', text: 'This introduction describes Mnemos at the time of writing. Follow the software factory series for the broader context of memory, planning and verified software delivery.' },
+};

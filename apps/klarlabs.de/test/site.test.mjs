@@ -244,7 +244,7 @@ test('the Impressum and the privacy policy cover the contact form', () => {
 
   const privacy = page('privacy');
   assert.ok(!/data-owner-todo/.test(privacy), 'the privacy policy has no open owner fields');
-  assert.ok(text(privacy).includes('Effective date 6 December 2026'), 'the privacy policy states its effective date');
+  assert.ok(text(privacy).includes('Effective date 29 December 2026'), 'the privacy policy states its effective date');
   assert.match(privacy, /<h2\b[^>]*id="contact-form"/, 'the privacy policy has a contact form section');
   const body = text(privacy);
   for (const statement of [
@@ -294,5 +294,39 @@ test('RollOps product page uses its brand mark and favicon', () => {
   assert.equal(attr(icon(home) ?? '', 'href'), '/favicon.svg');
   for (const asset of ['rollops-mark.svg', 'rollops-favicon.svg']) {
     assert.match(readFileSync(join(DIST, 'logos', asset), 'utf8'), /<svg\b/);
+  }
+});
+
+test('factory opener defines the system and reveals only the first station', () => {
+  const path = join(DIST, 'writing', 'building-a-software-factory', 'index.html');
+  const html = content(path);
+  assert.match(text(html), /What is a software factory\?/);
+  const body = html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i)?.[1];
+  assert.ok(body, 'article body');
+  const copy = text(body);
+  assert.match(copy, /A software factory is a system that turns an idea/);
+  assert.match(copy, /Nox/);
+  assert.match(copy, /final release authority/);
+  assert.match(copy, /one complete evidence record/);
+  const products = anchors(body).map((a) => a.href).filter((href) => /github\.com|klarlabs\.de|^\/products\//.test(href));
+  assert.deepEqual(products, ['https://github.com/Nox-HQ/nox'], 'the article links only the station it reveals');
+  assert.ok(anchors(html).some((a) => a.href === 'https://www.nber.org/papers/w35275'));
+  assert.ok(anchors(body).some((a) => a.href === 'https://github.com/Nox-HQ/nox'), 'link the first revealed public repository');
+  const imgs = [...body.matchAll(/<img\b[^>]*>/gi)].map(([tag]) => ({ src: attr(tag, 'src'), alt: attr(tag, 'alt') }));
+  const src = '/writing/factory/Klarlabs-Factory-Reveal-01.png';
+  assert.equal(imgs.length, 1, 'one closing progressive visual');
+  assert.ok(imgs.some((img) => img.src === src && img.alt?.includes('Nox')), 'accessible first reveal image');
+  assert.match(body.trim(), /<\/figure>$/i, 'progressive reveal closes article');
+  assert.ok(statSync(join(DIST, src)).size > 0);
+  const mobileSrc = '/writing/factory/Klarlabs-Factory-Reveal-01-Mobile.png';
+  assert.ok(anchors(body).some((a) => a.href === src), 'full map can be opened from the article');
+  assert.ok([...body.matchAll(/<source\b[^>]*>/gi)].some(([tag]) => attr(tag, 'srcset') === mobileSrc), 'phone gets a readable assurance close-up');
+  assert.ok(statSync(join(DIST, mobileSrc)).size > 0);
+  assert.match(copy, /handoff is still manual/);
+  assert.match(copy, /publishing an artifact and approving its deployment are separate decisions/i);
+  assert.deepEqual(readdirSync(join(DIST, 'writing/factory')).sort(), ['Klarlabs-Factory-Reveal-01-Mobile.png', 'Klarlabs-Factory-Reveal-01.png'], 'only the images of this article are public');
+  for (const slug of ['the-check-that-said-no', 'where-ai-coding-tokens-actually-go', 'the-tool-was-guessing', 'the-drift-nobody-checks-for', 'one-belief-one-trust', 'is-the-brain-healthy', 'from-store-to-brain', 'meet-mnemos']) {
+    const historic = content(join(DIST, 'writing', slug, 'index.html'));
+    assert.ok(anchors(historic).some((a) => a.href === '/writing/building-a-software-factory/'), `related article link from ${slug}`);
   }
 });

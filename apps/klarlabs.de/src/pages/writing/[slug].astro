@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import LegalLinks from '../../components/LegalLinks.astro';
-import { articles, type Article } from '../../data/articles';
+import { articles, factoryFollowups, type Article } from '../../data/articles';
 import compositionSvg from '../../charts/composition.svg?raw';
 import readsSvg from '../../charts/reads.svg?raw';
 import ratioSvg from '../../charts/ratio.svg?raw';
@@ -42,6 +42,7 @@ interface Props {
 }
 
 const { article } = Astro.props;
+const followup = factoryFollowups[article.slug];
 const dateLabel = new Date(article.date).toLocaleDateString('en-US', {
   year: 'numeric',
   month: 'long',
@@ -84,6 +85,22 @@ const dateLabel = new Date(article.date).toLocaleDateString('en-US', {
           article.blocks.map((block) => {
             if (block.type === 'p') return <p class="copy">{block.text}</p>;
             if (block.type === 'h') return <h2 class="subhead">{block.text}</h2>;
+            if (block.type === 'image') return (
+              <figure class="editorial-image">
+                {block.zoom ? (
+                  <a class="editorial-image-zoom" href={block.src} aria-label="Open the full-size factory map">
+                    <picture>
+                      {block.mobileSrc && <source media="(max-width: 600px)" srcset={block.mobileSrc} width={block.mobileWidth} height={block.mobileHeight} />}
+                      <img src={block.src} alt={block.alt} width={block.width} height={block.height} decoding="async" loading="lazy" />
+                    </picture>
+                  </a>
+                ) : <img src={block.src} alt={block.alt} width={block.width} height={block.height} decoding="async" loading="lazy" />}
+                {block.caption && <figcaption class="chart-caption">{block.caption}{block.zoom && <> <a href={block.src}>Open the full factory map →</a></>}</figcaption>}
+              </figure>
+            );
+            if (block.type === 'link') return (
+              <p class="article-reference copy">{block.text}: <a href={block.href}>{block.label} →</a></p>
+            );
             if (block.type === 'quote') return <blockquote class="pullquote">{block.text}</blockquote>;
             if (block.type === 'list')
               return (
@@ -139,6 +156,15 @@ const dateLabel = new Date(article.date).toLocaleDateString('en-US', {
           })
         }
       </article>
+
+      {followup && (
+        <aside class="editorial-followup" aria-labelledby="followup-title">
+          <span class="section-label">Editorial follow-up · {followup.date}</span>
+          <h2 id="followup-title" class="subhead">Building a software factory</h2>
+          <p class="copy">{followup.text}</p>
+          <a href="/writing/building-a-software-factory/">Read the opening field note →</a>
+        </aside>
+      )}
 
       {
         article.cta && (
@@ -332,6 +358,40 @@ const dateLabel = new Date(article.date).toLocaleDateString('en-US', {
     border-radius: var(--kl-radius-lg, 12px);
     display: grid;
     gap: var(--kl-space-5);
+  }
+
+  .editorial-image {
+    margin: var(--kl-space-4) 0;
+    display: grid;
+    gap: var(--kl-space-3);
+  }
+
+  .editorial-image-zoom, .editorial-image picture {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .editorial-image img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--kl-radius-lg, 12px);
+    border: 1px solid var(--kl-border);
+  }
+
+  .editorial-followup {
+    display: grid;
+    gap: var(--kl-space-3);
+    border: 1px solid var(--kl-border);
+    border-radius: var(--kl-radius-lg, 12px);
+    padding: var(--kl-space-6);
+  }
+
+  .editorial-followup .subhead { margin: 0; }
+  .editorial-followup a, .article-reference a {
+    color: var(--article-accent, var(--kl-accent));
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .chart-title {
