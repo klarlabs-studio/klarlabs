@@ -3,11 +3,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const script = new URL('../../../scripts/ci/nox-gate.sh', import.meta.url).pathname;
+const script = fileURLToPath(new URL('../../../scripts/ci/nox-gate.sh', import.meta.url));
 const version = readFileSync(script, 'utf8').match(/'nox ([\d.]+) \('/)[1];
 
 /** Runs the gate in a new repository; prepare(repo, git) sets it up. */
@@ -52,11 +53,14 @@ test('a baseline left behind in the working tree stops the gate', () => {
   assert.equal(result.asked, false);
 });
 
-test('so does one that is ignored, staged or changed', () => {
+test('so does one that is not the committed one', () => {
   for (const [name, prepare] of [
     ['ignored', (repo) => { writeFileSync(join(repo, '.git', 'info', 'exclude'), '.nox\n'); baseline(repo); }],
     ['staged', (repo, git) => { baseline(repo); git('add', '-f', '.nox'); }],
     ['changed', (repo, git) => { baseline(repo); git('add', '-f', '.nox'); git('commit', '-qm', 'baseline'); baseline(repo, '{"more":1}'); }],
+    ['hidden from git status', (repo, git) => { baseline(repo); git('add', '-f', '.nox'); git('commit', '-qm', 'baseline'); git('update-index', '--assume-unchanged', '.nox/baseline.json'); baseline(repo, '{"more":1}'); }],
+    ['removed', (repo, git) => { baseline(repo); git('add', '-f', '.nox'); git('commit', '-qm', 'baseline'); rmSync(join(repo, '.nox', 'baseline.json')); }],
+    ['a committed link to a file that is not', (repo, git) => { symlinkSync('../other.json', join(repo, '.nox', 'baseline.json')); git('add', '-f', '.nox'); git('commit', '-qm', 'link'); writeFileSync(join(repo, 'other.json'), '{}'); }],
   ]) {
     const result = gate(prepare);
     assert.equal(result.status, 1, name);

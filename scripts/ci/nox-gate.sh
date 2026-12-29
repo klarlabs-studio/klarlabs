@@ -17,7 +17,11 @@ if (( code > 1 )); then printf 'nox scan failed with exit %s\n' "$code" >&2; exi
 # behind in the working tree must not decide what the gate reports.
 baseline=.nox/baseline.json
 if git cat-file -e "HEAD:$baseline" 2>/dev/null; then
-  if ! git diff --quiet HEAD -- "$baseline"; then echo "$baseline differs from the committed one" >&2; exit 1; fi
+  # Compared by its content: git looks at a link itself, not at what it leads to.
+  if ! git cat-file blob "HEAD:$baseline" | cmp -s - "$baseline"; then
+    echo "$baseline differs from the committed one" >&2
+    exit 1
+  fi
 elif [ -e "$baseline" ] || [ -L "$baseline" ]; then
   echo "$baseline is not committed; commit it or remove it" >&2
   exit 1
