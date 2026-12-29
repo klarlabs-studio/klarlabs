@@ -2,17 +2,17 @@
   "apiVersion": "rollops.klarlabs.de/v1",
   "kind": "DesiredRelease",
   "release": {
-    "version": "v0.1.0-pilot.1",
+    "version": "v0.1.0",
     "source": {
       "provider": "git",
       "repository": "https://github.com/klarlabs-studio/klarlabs",
-      "revision": "db20b3d83773137320efec51caac69253b684434"
+      "revision": "63fe7be30df5d2a97d49dfde7efa71cc5256225d"
     },
     "artifacts": [
       {
         "role": "app",
         "kind": "oci-image",
-        "locator": "ghcr.io/klarlabs-studio/klarlabs-site@sha256:63dedffefd15e38273219e632b60e2b1b046df25caf2f2b3c1a0cc52787d375f"
+        "locator": "ghcr.io/klarlabs-studio/klarlabs-site@sha256:5488b689447cc4ccc0ac2c481a9cf2e78a05495a72c7f26b30cc9d993b0c9094"
       }
     ]
   },
