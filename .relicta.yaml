@@ -1,0 +1,29 @@
+# Releases of the site: relicta plans the version, writes the notes, asks for
+# the approval and sets the signed tag. The tag publishes nothing by itself:
+# somebody starts Kiln for it (docs/site-kiln-cutover.md). The UI package has
+# its own ui-v tags.
+versioning:
+  strategy: conventional
+  tag_prefix: v
+  git_tag: true
+  git_push: true
+  git_sign: true
+  bump_from: tag
+
+changelog:
+  format: keep-a-changelog
+  group_by: type
+  include_commit_hash: true
+  include_date: true
+  repository_url: https://github.com/klarlabs-studio/klarlabs
+  exclude: [chore, docs, test, style]
+
+ai:
+  enabled: false
+
+workflow:
+  require_approval: true
+  allowed_branches: [main]
+  require_clean_working_tree: true
+  require_up_to_date: true
+  auto_commit_changelog: false
