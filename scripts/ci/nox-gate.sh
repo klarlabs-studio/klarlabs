@@ -13,4 +13,13 @@ trap 'rm -rf -- "$out"' EXIT
 code=0
 nox scan . -format json,sarif -output "$out" || code=$?
 if (( code > 1 )); then printf 'nox scan failed with exit %s\n' "$code" >&2; exit 1; fi
-nox ci-gate --input "$out/findings.json" --baseline .nox/baseline.json --strict
+# A baseline hides findings, so it counts only as it is committed. A file left
+# behind in the working tree must not decide what the gate reports.
+baseline=.nox/baseline.json
+if git cat-file -e "HEAD:$baseline" 2>/dev/null; then
+  if ! git diff --quiet HEAD -- "$baseline"; then echo "$baseline differs from the committed one" >&2; exit 1; fi
+elif [ -e "$baseline" ] || [ -L "$baseline" ]; then
+  echo "$baseline is not committed; commit it or remove it" >&2
+  exit 1
+fi
+nox ci-gate --input "$out/findings.json" --baseline "$baseline" --strict
