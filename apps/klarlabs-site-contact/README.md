@@ -33,7 +33,8 @@ start if any is missing:
 Optional: `LISTEN_ADDR` (default `127.0.0.1:8081`), `SITE_ORIGIN` (default `https://klarlabs.de`).
 
 `klarlabs-site-contact -healthcheck` exits 0 when the running instance answers;
-use it as the container's exec probe.
+use it to look at a running one. The site's pod has no probe on it on purpose: a
+restart of this container would make the whole pod unready, the site included.
 
 ## Test
 

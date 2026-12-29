@@ -17,5 +17,8 @@ steps:
   # back by the next one.
   pre_commit: [credentials, deps, ui-build, lint]
   pre_push: [credentials, deps, svgo-compat, test, lint, build, coverage, contact, security-scan, image-smoke]
+# Whose signature on a gate record counts for this repository.
+trusted_keys:
+  - 139e6eb9e2611c76 # felix, primary dev machine
 # Tests build the UI package used by Astro. No competing installs/builds.
 parallel: false
