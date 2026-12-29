@@ -305,28 +305,48 @@ test('factory opener defines the system and reveals only the first station', () 
   assert.ok(body, 'article body');
   const copy = text(body);
   assert.match(copy, /A software factory is a system that turns an idea/);
-  assert.match(copy, /Nox/);
-  assert.match(copy, /final release authority/);
-  assert.match(copy, /one complete evidence record/);
+  assert.match(copy, /the security scanner that understands your AI app/);
+  assert.match(copy, /I see the factory as a place to experiment/);
   const products = anchors(body).map((a) => a.href).filter((href) => /github\.com|klarlabs\.de|^\/products\//.test(href));
-  assert.deepEqual(products, ['https://github.com/Nox-HQ/nox'], 'the article links only the station it reveals');
-  assert.ok(anchors(html).some((a) => a.href === 'https://www.nber.org/papers/w35275'));
-  assert.ok(anchors(body).some((a) => a.href === 'https://github.com/Nox-HQ/nox'), 'link the first revealed public repository');
-  const imgs = [...body.matchAll(/<img\b[^>]*>/gi)].map(([tag]) => ({ src: attr(tag, 'src'), alt: attr(tag, 'alt') }));
+  assert.deepEqual(products, ['/products/nox/', 'https://github.com/Nox-HQ/nox'], 'the article links only the station it reveals');
+  assert.ok(anchors(body).some((a) => a.href === 'https://www.nber.org/papers/w35275'));
+
+  // The whole map stands in the article, on every screen: no crop, no link to an image instead.
   const src = '/writing/factory/Klarlabs-Factory-Reveal-01.png';
-  assert.equal(imgs.length, 1, 'one closing progressive visual');
-  assert.ok(imgs.some((img) => img.src === src && img.alt?.includes('Nox')), 'accessible first reveal image');
-  assert.match(body.trim(), /<\/figure>$/i, 'progressive reveal closes article');
-  assert.ok(statSync(join(DIST, src)).size > 0);
-  const mobileSrc = '/writing/factory/Klarlabs-Factory-Reveal-01-Mobile.png';
-  assert.ok(anchors(body).some((a) => a.href === src), 'full map can be opened from the article');
-  assert.ok([...body.matchAll(/<source\b[^>]*>/gi)].some(([tag]) => attr(tag, 'srcset') === mobileSrc), 'phone gets a readable assurance close-up');
-  assert.ok(statSync(join(DIST, mobileSrc)).size > 0);
-  assert.match(copy, /handoff is still manual/);
-  assert.match(copy, /publishing an artifact and approving its deployment are separate decisions/i);
-  assert.deepEqual(readdirSync(join(DIST, 'writing/factory')).sort(), ['Klarlabs-Factory-Reveal-01-Mobile.png', 'Klarlabs-Factory-Reveal-01.png'], 'only the images of this article are public');
+  const figure = body.match(/<figure\b[^>]*class="[^"]*\bwide\b[^"]*"[^>]*>([\s\S]*?)<\/figure>/i)?.[1];
+  assert.ok(figure, 'the map uses the wide figure');
+  const [map] = figure.match(/<img\b[^>]*>/i);
+  assert.equal(attr(map, 'src'), src);
+  assert.match(attr(map, 'alt'), /Nox/);
+  assert.match(attr(map, 'alt'), /sealed/);
+  assert.ok(figure.indexOf(map) < figure.indexOf('<details'), 'the map is visible without opening anything');
+  assert.doesNotMatch(body, /<source\b/i, 'phones get the same map');
+  assert.ok(!anchors(body).some((a) => a.href.endsWith('.png')), 'nobody has to leave the article to see the map');
+  assert.match(body.trim(), /<\/figure>$/i, 'the map closes the article');
+  assert.deepEqual(readdirSync(join(DIST, 'writing/factory')).sort(), ['Klarlabs-Factory-Reveal-01.png'], 'only the image of this article is public');
+
   for (const slug of ['the-check-that-said-no', 'where-ai-coding-tokens-actually-go', 'the-tool-was-guessing', 'the-drift-nobody-checks-for', 'one-belief-one-trust', 'is-the-brain-healthy', 'from-store-to-brain', 'meet-mnemos']) {
     const historic = content(join(DIST, 'writing', slug, 'index.html'));
     assert.ok(anchors(historic).some((a) => a.href === '/writing/building-a-software-factory/'), `related article link from ${slug}`);
+  }
+});
+
+test('the Nox page explains Nox in its own words and leads to the source', () => {
+  const html = page('products/nox');
+  const body = text(html);
+  assert.ok(body.includes('The security scanner that understands your AI app.'), 'its own headline');
+  const buttons = [...html.matchAll(/<kl-button\b[^>]*>/gi)].map(([tag]) => attr(tag, 'href'));
+  assert.ok(buttons.includes('https://github.com/Nox-HQ/nox'), 'a GitHub button');
+  const links = anchors(html).map((a) => a.href);
+  for (const href of ['https://github.com/Nox-HQ/nox', 'https://github.com/Nox-HQ/nox/releases', 'https://nox-hq.dev', 'https://nox-hq.dev/plugins', '/products/nox-intelligence/', '/writing/building-a-software-factory/']) {
+    assert.ok(links.includes(href), `links ${href}`);
+  }
+  assert.match(html, /<img\b[^>]*src="\/logos\/nox\.webp"/, 'the official logo');
+  const codes = [...html.matchAll(/<code\b[^>]*>([^<]*)<\/code>/gi)].map((m) => m[1]);
+  for (const command of ['brew install --cask felixgeelhaar/tap/nox', 'nox scan .', 'nox scan . --offline']) {
+    assert.ok(codes.includes(command), `shows ${command}`);
+  }
+  for (const label of ['What leaves your machine', 'Off by default', 'pieces of code']) {
+    assert.ok(html.includes(label), `states: ${label}`);
   }
 });

@@ -7,6 +7,20 @@ export interface ProductFeature {
   body: string;
 }
 
+export interface ProductLink {
+  label: string;
+  href: string;
+}
+
+/** A further part of a product page: a text, cards, commands to copy, links. */
+export interface ProductSection {
+  label: string;
+  intro?: string;
+  items?: ProductFeature[];
+  commands?: { caption: string; code: string }[];
+  links?: ProductLink[];
+}
+
 export interface Product {
   slug: string;
   name: string;
@@ -23,6 +37,10 @@ export interface Product {
   features: ProductFeature[];
   ctaHref?: string;
   ctaLabel?: string;
+  /** The public repository, as a second button beside the first one. */
+  repoHref?: string;
+  /** Shown after the features. */
+  sections?: ProductSection[];
   /** Path under public/ to a square logo with a transparent background. */
   logo?: string;
   favicon?: string;
@@ -202,22 +220,87 @@ export const products: Product[] = [
     logo: '/logos/nox.webp',
     name: 'Nox',
     tagline: 'The security scanner that understands your AI app.',
-    description: 'Secrets, dependencies, IaC, and the LLM and MCP risks other scanners miss — in one offline-first pass. Open source.',
+    description:
+      'Open-source, offline-first security scanner for AI applications and the software around them: prompts, agents, MCP servers, secrets, dependencies, infrastructure and code.',
     theme: 'dark',
     accent: '#3B82F6',
     status: 'live',
     problem:
-      'Teams ship LLM features — chat completions, RAG ingest, agents with tool calls, MCP servers — and every conventional scanner is blind to the threats that come with them. The ones it does see arrive as a wall of alerts nobody can tell apart from a real attack path.',
+      'Software with AI features breaks in new places: a prompt that takes orders from a stranger, an agent with more rights than it needs, an MCP server that changes after you approved it. The classic risks are still there too. Checking all of that by hand at the end does not keep up with how fast code is written today.',
     solution:
-      'Nox understands AI applications: the OWASP LLM, MCP, and Agentic Top 10, prompt injection at the call site, cross-file AI taint, hallucinated packages — plus secrets, dependencies, IaC, and containers in one deterministic pass. It runs on your machine and sends no source code anywhere; dependency answers come from NOX Intelligence and are checked against OSV.dev on every scan. Findings land as SARIF, CycloneDX, and SPDX, in your editor over LSP, and in your agent over MCP. Open source, Apache-2.0.',
+      'Nox brings both into one scan. It knows how LLM features, agents and MCP servers fail, and it covers secrets, dependencies, infrastructure and your own code in the same pass. The scan is deterministic: the same input gives the same result. It runs on your machine, in your editor, in CI and inside your coding agent, so feedback arrives while the change is still fresh. Open source under Apache-2.0.',
     features: [
-      { heading: 'Built for AI applications', body: 'Tool poisoning, rug-pull, auth/SSRF, and shadow servers mapped to the OWASP MCP Top 10; prompt injection traced from request to model call across functions and files.' },
-      { heading: 'Proof, not alarms', body: 'nox attack turns findings into exploit hypotheses and, only when you authorise it, tests them against a running target. A finding is confirmed by reproduction — never by an LLM’s opinion.' },
+      { heading: 'Built for AI applications', body: 'Follows untrusted input from the request to the model call, across functions and files, and model output on to where it could do harm. Findings map to the OWASP Top 10 lists for LLM, MCP and agentic applications.' },
+      { heading: 'Proof, not alarms', body: 'nox attack turns findings into exploit hypotheses and, only when you authorise it, tests them against a running target. A finding is confirmed by reproduction, never by a model’s opinion.' },
       { heading: 'Fixes, not just findings', body: 'nox fix plans, applies, and verifies dependency and action-pin upgrades. The Remediate GitHub Action opens the pull request for you.' },
-      { heading: 'Offline-first, deterministic', body: 'Same input, same output. No account, no telemetry, no API key — and one setting turns off the network entirely.' },
+      { heading: 'Says what it could not check', body: 'When a lookup fails or a part of the scan could not run, the report names it instead of passing in silence.' },
     ],
-    ctaHref: 'https://nox-hq.dev',
-    ctaLabel: 'Open Nox',
+    sections: [
+      {
+        label: 'What it looks for',
+        items: [
+          { heading: 'Prompts and models', body: 'Prompt injection where a request reaches a model, secrets or personal data that end up in a vector store, and model output that reaches code or a database.' },
+          { heading: 'Agents and MCP servers', body: 'Agents with risky combinations of tools, instructions hidden in the files that steer a coding agent, and MCP servers with poisoned, shadowed or changed tools.' },
+          { heading: 'Your own code', body: 'Injection, cross-site scripting, path traversal, server-side request forgery and more, followed from where input arrives to where it does damage.' },
+          { heading: 'Secrets and personal data', body: 'API keys, tokens, passwords and private keys, also in the Git history, and patterns of personal, financial and health data.' },
+          { heading: 'Dependencies', body: 'Known vulnerabilities, packages your code imports but no manifest declares, a typical slip of generated code, and sources that cannot be verified.' },
+          { heading: 'Infrastructure', body: 'Dockerfiles, Terraform, Kubernetes, Helm, Docker Compose and GitHub Actions: excess rights, open access, unpinned images and actions.' },
+        ],
+      },
+      {
+        label: 'Try it',
+        intro: 'Nox is one command-line program and needs no account. The exit code is the verdict: 0 for nothing found, 1 for findings, 2 if the scan could not run.',
+        commands: [
+          { caption: 'Install with Homebrew, on macOS or Linux', code: 'brew install --cask felixgeelhaar/tap/nox' },
+          { caption: 'Or with Go', code: 'go install github.com/nox-hq/nox/cmd/nox@latest' },
+          { caption: 'Scan the current folder', code: 'nox scan .' },
+          { caption: 'The same, without any network connection', code: 'nox scan . --offline' },
+          { caption: 'Write every report format', code: 'nox scan . --format all --output reports/' },
+        ],
+      },
+      {
+        label: 'Where it fits in',
+        items: [
+          { heading: 'In CI', body: 'The Nox GitHub Action comments on the lines of a pull request and hands its findings to GitHub code scanning as SARIF.' },
+          { heading: 'With your coding agent', body: 'nox serve is an MCP server. An agent can scan, read findings and plan fixes. The few tools that change something ask for an explicit confirmation.' },
+          { heading: 'In your editor', body: 'Findings appear as you save, in VS Code and JetBrains IDEs, through the language server that comes with Nox.' },
+          { heading: 'In your reports', body: 'JSON, SARIF, a standalone HTML report, software bills of materials in CycloneDX and SPDX, and an inventory of the AI components it found.' },
+        ],
+      },
+      {
+        label: 'What leaves your machine',
+        intro: 'The scan itself runs locally and does not upload your source code. What goes over the network depends on what you use, and every scan names each kind of request it made.',
+        items: [
+          { heading: 'Offline', body: 'With --offline a scan opens no network connection at all.' },
+          { heading: 'A normal scan', body: 'Asks NOX Intelligence about your dependencies by name and version, and checks the answers against OSV.dev. Depending on the project it also fetches public files, such as base images or Go modules.' },
+          { heading: 'Contributing, if you want to', body: 'Off by default. If you turn it on, Nox shares redacted facts about findings: never code, file paths or secrets. Reports about how findings develop over time need a second consent of their own.' },
+          { heading: 'AI features you connect', body: 'nox explain and some plugins ask a model that you configure. They send it findings and, depending on the feature, pieces of code. A scan does not need them.' },
+        ],
+        links: [{ label: 'The full list of requests', href: 'https://github.com/Nox-HQ/nox/blob/main/docs/intelligence.md#what-leaves-the-machine' }],
+      },
+      {
+        label: 'Make it yours',
+        intro: 'Official plugins add more, for example reachability analysis, container images, running Kubernetes workloads and compliance frameworks. They are signed through Sigstore, and Nox checks the signature before it installs one. Your own rules are a YAML file away.',
+        links: [
+          { label: 'Browse the plugins', href: 'https://nox-hq.dev/plugins' },
+          { label: 'How the marketplace works', href: 'https://github.com/Nox-HQ/nox/blob/main/docs/marketplace.md' },
+        ],
+      },
+      {
+        label: 'Go deeper',
+        links: [
+          { label: 'Source code on GitHub', href: 'https://github.com/Nox-HQ/nox' },
+          { label: 'Releases', href: 'https://github.com/Nox-HQ/nox/releases' },
+          { label: 'Usage guide', href: 'https://github.com/Nox-HQ/nox/blob/main/docs/usage.md' },
+          { label: 'nox-hq.dev', href: 'https://nox-hq.dev' },
+          { label: 'NOX Intelligence', href: '/products/nox-intelligence/' },
+          { label: 'Why Nox came first: the story', href: '/writing/building-a-software-factory/' },
+        ],
+      },
+    ],
+    ctaHref: 'https://nox-hq.dev/get-started',
+    ctaLabel: 'Get started with Nox',
+    repoHref: 'https://github.com/Nox-HQ/nox',
   },
   {
     slug: 'vee',

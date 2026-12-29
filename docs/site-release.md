@@ -15,7 +15,7 @@ RollOps rolls them out. GitHub Actions checks changes, but publishes no image.
    notes:
 
    ```sh
-   kiln verify --dir . --trusted-keys <signer> --key <cosign.pub> <image>@<digest>
+   kiln verify --dir . --trusted-keys "$SIGNER" --key cosign.pub "$IMAGE@$DIGEST"
    ```
 
 5. **Rollout.** A second pull request names the version, its commit and the

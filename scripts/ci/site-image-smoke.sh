@@ -40,7 +40,13 @@ for image in "$site" "$contact"; do
 done
 # Only local, network-isolated containers. The site must contain generated
 # writing and its nginx config; contact must fail closed without SMTP config.
-docker run --rm --network none --entrypoint /bin/sh "$site" -ec 'test -s /usr/share/nginx/html/index.html; test -s /usr/share/nginx/html/writing/index.html; nginx -t'
+# The base image brings a welcome page of its own at the same place, so the
+# homepage is told apart by its address, which no other page names as its own.
+docker run --rm --network none --entrypoint /bin/sh "$site" -ec '
+  cd /usr/share/nginx/html
+  test -f index.html && grep -qF "<link rel=\"canonical\" href=\"https://klarlabs.de/\"" index.html || { echo "index.html is not the homepage of this site" >&2; exit 1; }
+  test -s writing/index.html
+  nginx -t'
 # Detached, with a limit: a service that wrongly keeps running must fail here,
 # not block the gate.
 docker run -d --name "$id" --network none "$contact" >/dev/null
