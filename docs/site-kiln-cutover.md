@@ -8,7 +8,9 @@ and the running site changes only in the last one.
    on GitHub stay. `deploy-site.yml` no longer starts by itself; it can be
    started by hand until Kiln has taken over.
 2. **Signed trial (now).** A version tag like `v0.1.0` lets Kiln publish.
-   Nothing reacts to the tag by itself: somebody starts Kiln for it. Kiln
+   relicta plans the version,
+   writes the notes and sets the signed tag. Nothing reacts to the tag by
+   itself: somebody starts Kiln for it. Kiln
    builds and signs both images from one reviewed
    commit, under a version tag of its own. `latest` does not move. The
    signature and both images are checked.

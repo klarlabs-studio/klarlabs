@@ -7,3 +7,6 @@ coverage/
 .env.*
 !.env.example
 .vite/
+
+# relicta keeps the state of a release run here
+.relicta/
