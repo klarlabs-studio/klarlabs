@@ -1,0 +1,68 @@
+# klarlabs.de and www.klarlabs.de through Traefik. Plain http is answered too,
+# only to send people on to https: the entrypoints are web and websecure, and
+# the redirect middleware comes first, then the security headers. TLS comes
+# from the websecure entrypoint; router.tls here would switch http off.
+# Let's Encrypt's HTTP-01 check has its own, longer rule and stays on http.
+#
+# A file of its own: klarlabs-site.yaml holds the Deployment and Service, whose
+# RollOps target labels are not in it, so applying that file by hand would strip
+# them. Apply only this one:
+#
+#   kubectl apply -f deploy/k8s/klarlabs-site-ingress.yaml
+#
+# The owner marker, the target label and the security-headers middleware are
+# what the live Ingress carries (RollOps applied it); they stay, so that an
+# apply loses nothing. The security-headers Middleware itself is in
+# .rollops/infra-mw-security-headers.yaml and is not touched here.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: klarlabs-site
+  namespace: klarlabs
+  labels:
+    rollops.klarlabs.de/target: klarlabs-prod-klarlabs-site
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    rollops.klarlabs.de/owner: f0df012c8d39f4f9c673fa09cf4d8ec6a2ac4176b2b256e58dc2924f13556436
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.middlewares: klarlabs-klarlabs-site-https-redirect@kubernetescrd,klarlabs-security-headers@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: klarlabs.de
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: klarlabs-site
+                port:
+                  number: 80
+    - host: www.klarlabs.de
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: klarlabs-site
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - klarlabs.de
+        - www.klarlabs.de
+      secretName: klarlabs-de-tls
+---
+# The name is this site's own: the klarlabs namespace is shared with go-vanity,
+# which has its own middleware.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: klarlabs-site-https-redirect
+  namespace: klarlabs
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true

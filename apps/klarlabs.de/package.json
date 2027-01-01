@@ -12,7 +12,7 @@
     "test": "pnpm --filter @klarlabs-studio/ui build && astro build && node --test test/*.test.mjs"
   },
   "dependencies": {
-    "astro": "^7.2.8",
+    "astro": "^7.5.8",
     "lit": "^3.3.0",
     "@klarlabs-studio/ui": "workspace:*"
   },
