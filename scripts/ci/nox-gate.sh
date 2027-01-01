@@ -5,7 +5,7 @@ cd "$(git rev-parse --show-toplevel)"
 # explicitly with the upstream reusable workflow; never silently use a stale
 # scanner or a permissive severity-only substitute.
 version=$(nox version)
-case "$version" in 'nox 1.75.2 ('*) ;; *) printf 'Expected nox 1.75.2, got %s\n' "$version" >&2; exit 1;; esac
+case "$version" in 'nox 1.77.0 ('*) ;; *) printf 'Expected nox 1.77.0, got %s\n' "$version" >&2; exit 1;; esac
 out=$(mktemp -d "${TMPDIR:-/tmp}/klarlabs-nox.XXXXXX")
 trap 'rm -rf -- "$out"' EXIT
 # The commit is scanned, not the working tree. nox finds a baseline by itself,
